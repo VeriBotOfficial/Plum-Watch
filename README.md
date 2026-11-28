@@ -50,6 +50,7 @@ The decoded image table marks Bootloader, HCPU, and HCPU2 valid. It does not rep
 Run this in PowerShell. Change `COM7` to the watch's actual serial port:
 
 ```powershell
+Set-Location B:\SiFli
 . .\export.ps2 sifli
 $Out = "B:\PlumOS\dumps\original\full-$(Get-Date -Format yyyyMMdd-HHmmss)"
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -61,7 +62,7 @@ sftool -c SF32LB52 -m nor -p COM7 --baud 1000000 --before no_reset --after no_re
   "$Out\bootloader.bin@0x12060000:0x00010000" `
   "$Out\main.bin@0x122C0000:0x003B9000" `
   "$Out\main_pong.bin@0x12680000:0x003B9000"
-Get-FileHash "$Out\*.bin" -Algorithm SHA256
+Get-ChildItem $Out -Filter *.bin | Get-FileHash -Algorithm SHA256
 ```
 
 The low-flash reads intentionally include overlapping views. SFTool supports multiple `FILE@ADDRESS:SIZE` inputs in one `read_flash` session. This captures every flash-resident region identified by the decoded FTAB; it cannot read `ram_boot_patch` because that entry is in RAM.
