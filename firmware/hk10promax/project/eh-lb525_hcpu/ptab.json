@@ -12,18 +12,21 @@
         "tags": [
           "FLASH_TABLE"
         ],
-        "name": "ftab",
-        "type": [
-          "app_img"
-        ],
-        "custom": {
-          "LIVE_FLASH_BOOT_PATCH_ADDRESS": "0x12000000",
-          "LIVE_FLASH_BOOT_PATCH_SIZE": "0x00010000",
-          "LIVE_CALIBRATION_ADDRESS": "0x12005000",
-          "LIVE_CALIBRATION_SIZE": "0x00002000",
-          "LIVE_BOOTLOADER_PONG_ADDRESS": "0x12060000",
-          "LIVE_BOOTLOADER_PONG_SIZE": "0x00010000"
-        }
+        "name": "ftab"
+      },
+      {
+        "offset": "0x00000000",
+        "max_size": "0x00010000",
+        "tags": [
+          "FLASH_BOOT_PATCH"
+        ]
+      },
+      {
+        "offset": "0x00005000",
+        "max_size": "0x00002000",
+        "tags": [
+          "FLASH_CAL_TABLE"
+        ]
       },
       {
         "offset": "0x00060000",
@@ -34,6 +37,14 @@
         "name": "bootloader",
         "type": [
           "app_img"
+        ]
+      },
+      {
+        "offset": "0x00060000",
+        "max_size": "0x00010000",
+        "name": "bootloader",
+        "type": [
+          "app_img2"
         ]
       },
       {
@@ -50,12 +61,9 @@
       {
         "offset": "0x00680000",
         "max_size": "0x003B9000",
-        "tags": [
-          "HCPU2_FLASH_CODE"
-        ],
-        "name": "main_pong",
+        "name": "main",
         "type": [
-          "app_img"
+          "app_img2"
         ]
       }
     ]
@@ -73,7 +81,8 @@
         "name": "main",
         "type": [
           "app_exec"
-        ]
+        ],
+        "core": "hcpu"
       }
     ]
   },
@@ -86,15 +95,11 @@
         "max_size": "0x00010000",
         "tags": [
           "RAM_BOOT_PATCH"
-        ],
-        "name": "ram_boot_patch"
+        ]
       },
       {
         "offset": "0x00020000",
         "max_size": "0x00010000",
-        "tags": [
-          "FLASH_BOOT_LOADER"
-        ],
         "name": "bootloader",
         "type": [
           "app_exec"
