@@ -44,6 +44,7 @@ READS+=("$OUT_DIR/ftab.bin@0x12000000:0x00008000")
 
 if [[ "$SCOPE" == "all" ]]; then
     READS+=(
+        "$OUT_DIR/ftab_partition.bin@0x12000000:0x00020000"
         "$OUT_DIR/flash_boot_patch.bin@0x12000000:0x00010000"
         "$OUT_DIR/calibration.bin@0x12005000:0x00002000"
         "$OUT_DIR/bootloader.bin@0x12060000:0x00010000"
