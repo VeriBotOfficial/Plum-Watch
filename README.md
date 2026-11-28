@@ -55,6 +55,7 @@ $Out = "B:\PlumOS\dumps\original\full-$(Get-Date -Format yyyyMMdd-HHmmss)"
 New-Item -ItemType Directory -Force $Out | Out-Null
 sftool -c SF32LB52 -m nor -p COM7 --baud 1000000 --before no_reset --after no_reset --connect-attempts 0 read_flash `
   "$Out\ftab.bin@0x12000000:0x00008000" `
+  "$Out\ftab_partition.bin@0x12000000:0x00020000" `
   "$Out\flash_boot_patch.bin@0x12000000:0x00010000" `
   "$Out\calibration.bin@0x12005000:0x00002000" `
   "$Out\bootloader.bin@0x12060000:0x00010000" `
