@@ -7,7 +7,9 @@
         "offset": "0x00000000",
         "max_size": "0x00020000",
         "tags": ["FLASH_TABLE"],
-        "name": "ftab"
+        "name": "ftab",
+        "img": "ftab",
+        "exec": "ftab"
       },
       {
         "offset": "0x00000000",
