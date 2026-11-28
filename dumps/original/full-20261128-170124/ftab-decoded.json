@@ -1,0 +1,253 @@
+{
+  "magic": "0x53454346",
+  "magic_str": "FCES",
+  "file_size": 32768,
+  "partitions": [
+    {
+      "index": 0,
+      "name": "ftab",
+      "base": "0x62000000",
+      "size": 131072,
+      "size_hex": "0x00020000",
+      "xip_base": null,
+      "flags": 0
+    },
+    {
+      "index": 1,
+      "name": "calibration",
+      "base": "0x12005000",
+      "size": 8192,
+      "size_hex": "0x00002000",
+      "xip_base": null,
+      "flags": 0
+    },
+    {
+      "index": 3,
+      "name": "bootloader",
+      "base": "0x62060000",
+      "size": 65536,
+      "size_hex": "0x00010000",
+      "xip_base": "0x20020000",
+      "flags": 0
+    },
+    {
+      "index": 4,
+      "name": "main",
+      "base": "0x622C0000",
+      "size": 3903488,
+      "size_hex": "0x003B9000",
+      "xip_base": "0x60000000",
+      "flags": 0
+    },
+    {
+      "index": 5,
+      "name": "flash_boot_patch",
+      "base": "0x12000000",
+      "size": 65536,
+      "size_hex": "0x00010000",
+      "xip_base": "0x20010000",
+      "flags": 0
+    },
+    {
+      "index": 7,
+      "name": "bootloader_pong",
+      "base": "0x62060000",
+      "size": 65536,
+      "size_hex": "0x00010000",
+      "xip_base": "0x20020000",
+      "flags": 0
+    },
+    {
+      "index": 8,
+      "name": "main_pong",
+      "base": "0x62680000",
+      "size": 3903488,
+      "size_hex": "0x003B9000",
+      "xip_base": "0x60000000",
+      "flags": 0
+    },
+    {
+      "index": 9,
+      "name": "ram_boot_patch",
+      "base": "0x20010000",
+      "size": 65536,
+      "size_hex": "0x00010000",
+      "xip_base": "0x20010000",
+      "flags": 0
+    }
+  ],
+  "image_descriptions": [
+    {
+      "index": 0,
+      "name": "LCPU",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 1,
+      "name": "Bootloader",
+      "length": 65536,
+      "length_hex": "0x00010000",
+      "block_size": 512,
+      "flags": 2,
+      "flags_str": [
+        "AUTO"
+      ],
+      "valid": true
+    },
+    {
+      "index": 2,
+      "name": "HCPU",
+      "length": 3903488,
+      "length_hex": "0x003B9000",
+      "block_size": 512,
+      "flags": 2,
+      "flags_str": [
+        "AUTO"
+      ],
+      "valid": true
+    },
+    {
+      "index": 3,
+      "name": "Boot",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 4,
+      "name": "LCPU2",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 5,
+      "name": "BCPU2",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 6,
+      "name": "HCPU2",
+      "length": 3903488,
+      "length_hex": "0x003B9000",
+      "block_size": 512,
+      "flags": 2,
+      "flags_str": [
+        "AUTO"
+      ],
+      "valid": true
+    },
+    {
+      "index": 7,
+      "name": "Boot2",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 8,
+      "name": "HCPU_EXT1",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 9,
+      "name": "HCPU_EXT2",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 10,
+      "name": "LCPU_EXT1",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 11,
+      "name": "LCPU_EXT2",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 12,
+      "name": "Reserved",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    },
+    {
+      "index": 13,
+      "name": "SINGLE",
+      "length": null,
+      "length_hex": null,
+      "block_size": 0,
+      "flags": 0,
+      "flags_str": [],
+      "valid": false
+    }
+  ],
+  "image_indices": [
+    {
+      "index": 0,
+      "name": "LCPU",
+      "address": null,
+      "valid": false
+    },
+    {
+      "index": 1,
+      "name": "Bootloader",
+      "address": "0x62001200",
+      "valid": true
+    },
+    {
+      "index": 2,
+      "name": "HCPU",
+      "address": "0x62001400",
+      "valid": true
+    },
+    {
+      "index": 3,
+      "name": "Boot",
+      "address": null,
+      "valid": false
+    }
+  ]
+}
