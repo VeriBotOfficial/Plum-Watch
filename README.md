@@ -47,7 +47,7 @@ The decoded image table marks Bootloader, HCPU, and HCPU2 valid. It does not rep
 
 ## Windows: dump all firmware
 
-Run this in the SiFli SDK PowerShell directory. Change `COM7` to the watch's actual serial port:
+Run this in PowerShell. Change `COM7` to the watch's actual serial port:
 
 ```powershell
 . .\export.ps2 sifli
