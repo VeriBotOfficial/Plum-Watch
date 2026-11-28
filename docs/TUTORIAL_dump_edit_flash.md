@@ -58,7 +58,7 @@ From the repository root:
 ./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-live all
 ```
 
-On Windows, use the PowerShell SFTool command in the repository README. The script reads the FTAB payload, flash-boot-patch view, calibration, bootloader, main, and main-pong. It does not invent a flash size or read RAM as if it were flash.
+On Windows, use the PowerShell SFTool command in the repository README. The script reads the FTAB payload and full 128 KiB FTAB allocation, the flash-boot-patch and calibration views, bootloader, main, and main-pong. It does not invent a flash size or read RAM as if it were flash.
 
 ## UART connection
 
@@ -74,7 +74,7 @@ sdk.py ftab-dump --path build_eh-lb525_hcpu\ftab.bin --format json
 scons --board=eh-lb525 -j8
 ```
 
-The updated `eh-lb525_hcpu/ptab.json` uses the live primary flash regions and records the reported low-flash overlays as custom metadata. The SDK ptab is a build-time memory map; it does not turn the RAM patch into a flash partition.
+The updated `eh-lb525_hcpu/ptab.json` uses SiFli ptab v2 syntax and the live FTAB's `FLASH_TABLE`, `FLASH_CAL_TABLE`, `FLASH_BOOT_PATCH`, and `RAM_BOOT_PATCH` tags. It also models the bootloader and main backup slots with `app_img2`. The SDK ptab is a build-time memory map; it does not turn the RAM patch into a flash partition.
 
 ## Flashing
 
