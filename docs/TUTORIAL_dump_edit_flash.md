@@ -25,7 +25,7 @@ The FTAB reports these entries:
 
 The image-description table marks **Bootloader**, **HCPU**, and **HCPU2** valid. LCPU and Boot are invalid in this dump.
 
-The file itself is 32 KiB (`0x8000`), while the FTAB partition allocation is 128 KiB (`0x20000`). The dump script preserves the 32 KiB FTAB payload and separately reads the 64 KiB flash-boot-patch view and 8 KiB calibration region.
+The file itself is 32 KiB (`0x8000`), while the FTAB partition allocation is 128 KiB (`0x20000`). The full dump preserves both the 32 KiB decoded FTAB payload and the complete 128 KiB low-flash allocation (`ftab_partition.bin`), then writes separate 64 KiB flash-boot-patch and 8 KiB calibration views for convenient inspection.
 
 ## Address translation for SFTool
 
