@@ -1,0 +1,85 @@
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:182:0x00006A74 [ASCII] SIGABRT: Abnormal termination
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:1143:0x0002B8DA [ASCII] }`FlashDB V%s is initialize success.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:4177:0x0009420C [ASCII] >> PAN conn addr abnormal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5336:0x000B86F4 [ASCII] Flash Abstraction Layer (V%s) initialize success.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5338:0x000B8738 [ASCII] Flash Abstraction Layer (V%s) initialize failed.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5345:0x000B8923 [ASCII]  Partition erase error! Flash device(%s) erase error!
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5346:0x000B8968 [ASCII] Partition erase error! Partition address out of bound.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5354:0x000B8A97 [ASCII]  Partition read error! Flash device(%s) read error!
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5355:0x000B8AD8 [ASCII] Partition read error! Partition address out of bound.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5360:0x000B8BDF [ASCII]  Partition write error! Flash device(%s) write error!
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:5361:0x000B8C24 [ASCII] Partition write error! Partition address out of bound.
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:6549:0x000E5B74 [ASCII] hfp_ag the state is %d ignore at cmd 0x%2x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:10777:0x001576A0 [ASCII] draw_letter_normal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:10856:0x0015A514 [ASCII] fdb_kvdb_init
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:11256:0x00167E58 [ASCII] rt_nand_read_page len error: 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:11257:0x00167E86 [ASCII] ESNAND factory magic error 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:11258:0x00167EB0 [ASCII] NAND read len error 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:12946:0x0018FD30 [ASCII] bad normalization form
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:13460:0x0019E610 [ASCII] %s: %s abnormal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:15511:0x001DE2A0 [ASCII] message_flashdb_init
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:15524:0x001DE688 [ASCII] read_all_msg_abnormal: ret %d!!!
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:16035:0x001EF19C [ASCII] /sys/images/gif/images_otaerr/img_dfu_nand_gif.agif
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:17023:0x0020E1C0 [ASCII] mtd_nor_dev_erase
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:17024:0x0020E208 [ASCII] mtd_nor_dev_read
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:17025:0x0020E254 [ASCII] mtd_nor_dev_write
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:17997:0x0022E654 [ASCII] not init or 128 page over, rt_nand_erase_block
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:17998:0x0022E684 [ASCII] rt_nand_write_page ret error: 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:18014:0x0022EB16 [ASCII] }`nandlock
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:18045:0x0022FFE7 [ASCII] `NAND ID 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:18047:0x00230020 [ASCII] Malloc nand cache buffer fail
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:18322:0x0023D3C4 [ASCII] g_service_flashdb_queue
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:18323:0x0023D3E7 [ASCII]  app_flashdb
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:21157:0x0029DE5A [ASCII] lv_theme_get_font_normal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:21702:0x002A0C25 [ASCII] dfs_normalize_path
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:21721:0x002A0D79 [ASCII] make a file system
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:21804:0x002A12A5 [ASCII] format disk with file system
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:21806:0x002A12D0 [ASCII] mount device to file system
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:22716:0x002AC0F0 [ASCII] Normal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:22717:0x002AC0F7 [ASCII] Abnormal
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23125:0x002AE2FD [ASCII] You can get the latest version on https://github.com/armink/FlashDB .
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23126:0x002AE343 [ASCII] [FlashDB]
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23129:0x002AE360 [ASCII] [FlashDB][file]
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23141:0x002AE570 [ASCII] [FlashDB][kv]
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23142:0x002AE57E [ASCII] fdb_kvdb.c
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23146:0x002AE5B7 [ASCII] fdb_kvdb_control
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23151:0x002AE688 [ASCII] [FlashDB][tsl]
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23155:0x002AE6C1 [ASCII] [FlashDB][utils]
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23161:0x002AE723 [ASCII] Initialize failed! Partition(%s) offset address(%ld) out of flash bound(<%d).
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23162:0x002AE771 [ASCII] Partition write error!  Don't found flash device(%s) of the partition(%s).
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23163:0x002AE7BC [ASCII] Partition read error! Don't found flash device(%s) of the partition(%s).
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23164:0x002AE805 [ASCII] Partition erase error! Don't found flash device(%s) of the partition(%s).
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23165:0x002AE84F [ASCII] fal_partition_read: addr 0x%x, size %d, len %d
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23166:0x002AE87E [ASCII] fal_partition_erase: addr 0x%x, size %d, len %d
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23167:0x002AE8AE [ASCII] fal_partition_write: addr 0x%x, size %d, len %d
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23168:0x002AE8DE [ASCII] fal_partition_read
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23169:0x002AE8F1 [ASCII] fal_partition_erase
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23170:0x002AE905 [ASCII] fal_partition_write
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23675:0x002B23C6 [ASCII] rt_nand_read_page ret error: 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23676:0x002B23F1 [ASCII] rt_nand_write_page ret error 0x%x vs 0x%x
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23916:0x002B34DE [ASCII] ignoreCase
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:23933:0x002B35B4 [ASCII] normalize
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:24780:0x002B77D6 [ASCII] get_nand_support
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25509:0x002BC7D7 [ASCII] Norska
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25533:0x002BC8C7 [ASCII] North Korean
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25535:0x002BC8DC [ASCII] Norwegian
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25819:0x002BFE24 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal10.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25828:0x002C0072 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal1.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25838:0x002C02F7 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal2.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25848:0x002C057C [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal3.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25858:0x002C0801 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal4.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25867:0x002C0A4C [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal5.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25875:0x002C0C5B [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal6.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25883:0x002C0E6A [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal7.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25891:0x002C1079 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal8.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25899:0x002C1288 [ASCII] /images/ezip/ai_robot_v2/anim_normal/img_robot_anim_normal9.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:25911:0x002C1499 [ASCII] /images/ezip/ai_robot_v2/img_robot_call_mic_normal.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:27746:0x002D5673 [ASCII] /images/ezip/pressure/img_pressure_normal_icon.bin
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:28207:0x002DC12A [ASCII] /sys/images/gif/images_otaerr/img_dfu_nand_gif.agif
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:28445:0x002DE5C8 [ASCII] Normal Speed
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:28823:0x002E0A2D [ASCII] %s: %s file_node abnormal!!!
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:28847:0x002E0C89 [ASCII] app_normalize_path
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:29610:0x002EC67A [ASCII] Default_Ignorable_Code_Point,DI
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:29612:0x002EC6A7 [ASCII] Case_Ignorable,CI
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:29736:0x002ED1A1 [ASCII] Nandinagari,Nand
+B:\PlumOS\dumps\original\full-20261128-170124\main-strings.txt:29746:0x002ED239 [ASCII] Old_North_Arabian,Narb
