@@ -1,159 +1,83 @@
-# HK 10 Pro Max - SF32LB525 dump, inspect and flash guide
+# HK 10 Pro Max Plus — live FTAB dump and firmware guide
 
-This guide is for the `eh-lb525_hcpu` SiFli project in `firmware/hk10promax/`.
+This guide documents the decoded FTAB from the HK 10 Pro Max Plus currently being used for Plum Watch. The SDK board remains `eh-lb525_hcpu`, and SFTool selects the chip family with `SF32LB52`.
 
-- **SoC family:** SiFli SF32LB52 family; the board configuration is `eh-lb525_hcpu` / SF32LB525.
-- **Serial tool:** OpenSiFli `sftool`.
-- **Recommended adapter:** 3.3 V TTL USB-to-UART (CP2102, FTDI or CH340).
-- **Project:** `firmware/hk10promax/`.
+## Live FTAB summary
 
-## Critical compatibility note
+Decoded from `dumps/original/ftab-nand-test.bin` using:
 
-The `ptab.json` in `firmware/hk10promax/project/eh-lb525_hcpu/` is an exact JSON match to:
-
-`amir1387aht/hk_watchs_hack/projects/hk10ultra3_firmware/v1/watch/project/eh-lb525_hcpu/ptab.json`.
-
-This establishes that the two projects describe the same LB525 reference partition layout. It does **not** prove that the user's physical HK 10 Pro Max has the same live flash table. The watch's own FTAB is authoritative. Dump it first and retain it before using the other offsets below.
-
-SFTool's chip selector is `SF32LB52`; do not pass `SF32LB525`. The SDK board/project selector is `eh-lb525`.
-
-## 1. UART connection
-
-Read [HARDWARE_PINOUT_CP2102.md](HARDWARE_PINOUT_CP2102.md) before soldering. The PCB may expose several UART-labelled pad groups. `ptab.json` does not identify which PCB pads connect to the ROM download UART, so do not infer the correct pair from the labels alone.
-
-Only connect:
-- adapter GND to board GND;
-- adapter TX to the **confirmed** watch ROM-UART RX;
-- adapter RX to the **confirmed** watch ROM-UART TX.
-
-Use 3.3 V logic. Do not connect adapter VCC, 3.3 V or 5 V power. Power the watch separately. Disconnect the battery before soldering.
-
-## 2. Install SFTool
-
-Install a current SFTool release or build it from the [OpenSiFli/sftool repository](https://github.com/OpenSiFli/sftool). Check the options supported by the installed version:
-
-```bash
-sftool --help
-sftool --version
+```powershell
+sdk.py ftab-dump --path "B:\PlumOS\dumps\original\ftab-nand-test.bin" --format json
 ```
 
-The current upstream CLI supports `SF32LB52`, NOR flash, multiple read/write file arguments, `--verify`, `--before no_reset`, `--after no_reset`, and `--connect-attempts 0` for unlimited connection attempts. Check the installed version before running the scripts.
+The FTAB reports these entries:
 
-## 3. Read the live FTAB first
+| Name | FTAB base | Size | XIP / execution base |
+|---|---:|---:|---:|
+| ftab | `0x62000000` | `0x20000` | — |
+| calibration | `0x12005000` | `0x2000` | — |
+| bootloader | `0x62060000` | `0x10000` | `0x20020000` |
+| main | `0x622C0000` | `0x3B9000` | `0x60000000` |
+| flash_boot_patch | `0x12000000` | `0x10000` | `0x20010000` |
+| bootloader_pong | `0x62060000` | `0x10000` | `0x20020000` |
+| main_pong | `0x62680000` | `0x3B9000` | `0x60000000` |
+| ram_boot_patch | `0x20010000` | `0x10000` | `0x20010000` |
 
-Run this from the repository root:
+The image-description table marks **Bootloader**, **HCPU**, and **HCPU2** valid. LCPU and Boot are invalid in this dump.
 
-```bash
-chmod +x scripts/dump_firmware.sh scripts/flash_firmware.sh
-./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-ftab
-```
+The file itself is 32 KiB (`0x8000`), while the FTAB partition allocation is 128 KiB (`0x20000`). The dump script preserves the 32 KiB FTAB payload and separately reads the 64 KiB flash-boot-patch view and 8 KiB calibration region.
 
-The default scope is **FTAB only**. The script starts SFTool with connection retries enabled. Once it is waiting, reset or power-cycle the watch into its ROM download interface.
+## Address translation for SFTool
 
-This produces `ftab.bin` (32 KiB according to the reference table). Keep this file. Do not continue with the full reference map if the live table cannot be confirmed as compatible.
+The FTAB reports flash/XIP aliases beginning at `0x62000000`; SFTool reads the QSPI2 controller address space beginning at `0x12000000`. The flash offsets used by the scripts are:
 
-## 4. Dump all reference regions
-
-After verifying the live FTAB against the `eh-lb525_hcpu` reference layout, run:
-
-```bash
-./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-original all
-```
-
-This reads each named region in one SFTool session:
-
-| Region | C-BUS address | Size |
+| Region | SFTool address | Size |
 |---|---:|---:|
-| FTAB | `0x12000000` | `0x00008000` |
-| Bootloader | `0x12020000` | `0x00020000` |
-| Main | `0x12060000` | `0x00380000` |
-| DFU | `0x123E0000` | `0x00080000` |
-| DFU download | `0x12460000` | `0x00100000` |
-| DFU info | `0x12560000` | `0x00020000` |
-| Filesystem root | `0x12580000` | `0x07580000` |
-| Flash part 2 | `0x19B00000` | `0x00080000` |
-| Flash part 12 | `0x19B80000` | `0x00080000` |
+| FTAB payload | `0x12000000` | `0x8000` |
+| Flash boot patch | `0x12000000` | `0x10000` |
+| Calibration | `0x12005000` | `0x2000` |
+| Bootloader | `0x12060000` | `0x10000` |
+| Main / HCPU | `0x122C0000` | `0x3B9000` |
+| Main pong / HCPU2 | `0x12680000` | `0x3B9000` |
 
-The filesystem region is 117.5 MiB. The final two regions are each 512 KiB. The download/info and extra regions do not have `img` fields in the ptab, but they are still listed flash regions and are included in the raw backup.
+The flash-boot-patch and calibration entries overlap the low-flash FTAB address range. They are retained as separate raw read views; do not treat them as independent, non-overlapping erase/write targets. `bootloader_pong` is an alias of the bootloader at the same address, not another physical region. `ram_boot_patch` is in RAM and is not read by SFTool's flash-read command.
 
-The previous bootloader dump size was only `0x10000` (64 KiB), although its flash partition's `max_size` is `0x20000` (128 KiB). The current scripts use the full partition allocation.
+No DFU or filesystem partition is present in this decoded FTAB. The former reference layout's DFU, DFU-download, DFU-info, and filesystem offsets must not be used for this device.
 
-The helper creates a timestamped output directory by default, or uses the output directory supplied as its second argument. It writes SHA-256 checksums when `sha256sum` is installed.
+## Dump the FTAB only
 
-## 5. Inspect and preserve the dump
+From the repository root:
 
 ```bash
-find ./dumps -type f -name '*.bin' -printf '%p %s bytes\n'
-sha256sum ./dumps/hk10promax-original/*.bin
-file ./dumps/hk10promax-original/*.bin
+./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-live ftab
 ```
 
-Copy the complete backup somewhere outside the PC before changing firmware. Do not upload private device data publicly without reviewing it.
-
-A `ptab.json` is a build-time partition description; it is not a plain-text dump of the binary FTAB. Keep the live `ftab.bin` for separate decoding/verification.
-
-## 6. Build the reference project
-
-Install the SiFli SDK and use its configured SDK terminal/environment. From the repository root:
+## Dump all known flash-resident regions
 
 ```bash
-cd firmware/hk10promax/project
+./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-live all
+```
+
+On Windows, use the PowerShell SFTool command in the repository README. The script reads the FTAB payload, flash-boot-patch view, calibration, bootloader, main, and main-pong. It does not invent a flash size or read RAM as if it were flash.
+
+## UART connection
+
+Read [HARDWARE_PINOUT_CP2102.md](HARDWARE_PINOUT_CP2102.md) before connecting an adapter. Confirm the ROM UART pins on the actual PCB. Use 3.3 V logic, connect GND/TX/RX only, and power the watch separately.
+
+## Build
+
+Use the configured SiFli SDK environment:
+
+```powershell
+cd B:\PlumOS\firmware\hk10promax\project
+sdk.py ftab-dump --path build_eh-lb525_hcpu\ftab.bin --format json
 scons --board=eh-lb525 -j8
 ```
 
-The expected board build directory is `build_eh-lb525_hcpu/` under `project/`. Confirm the actual generated files before flashing. The flash helper defaults to this directory.
+The updated `eh-lb525_hcpu/ptab.json` uses the live primary flash regions and records the reported low-flash overlays as custom metadata. The SDK ptab is a build-time memory map; it does not turn the RAM patch into a flash partition.
 
-The SDK project has sibling `project/`, `src/`, and `disk/` directories under `firmware/hk10promax/`; keep that relationship intact when editing or moving source.
+## Flashing
 
-## 7. Flash a build
+The flash helper writes only the non-overlapping bootloader and main image regions at the live FTAB addresses. It deliberately leaves the low-flash FTAB/patch area untouched because those decoded entries overlap. Keep a complete original dump before any write.
 
-**Do this only after the full original dump is complete and the live FTAB layout has been confirmed.** Close serial terminals and ensure the watch is connected through the correct ROM-UART pair.
-
-Default command:
-
-```bash
-./scripts/flash_firmware.sh /dev/ttyUSB0
-```
-
-The helper validates the required output files and their maximum sizes, then asks for the exact text `FLASH HK10PROMAX`. It writes and verifies only:
-- `ftab.bin` at `0x12000000`;
-- `bootloader.bin` at `0x12020000`;
-- `main.bin` at `0x12060000`.
-
-It deliberately leaves DFU, DFU download/info, filesystem root, flash part 2 and flash part 12 untouched by default.
-
-Optional destructive regions:
-- `--include-dfu` additionally writes `dfu.bin` at `0x123E0000`.
-- `--include-fs-root` additionally writes `fs_root.bin` at `0x12580000` (up to 117.5 MiB). This replaces the watch's filesystem content and can remove factory apps/data. Do not use unless that is intentional and a complete backup exists.
-
-Example:
-
-```bash
-./scripts/flash_firmware.sh /dev/ttyUSB0 firmware/hk10promax/project/build_eh-lb525_hcpu --include-dfu
-```
-
-The script starts SFTool with connection retries enabled. Once it is waiting, reset or power-cycle the watch into its ROM download interface. It uses `--verify` and does not use SFTool's `--erase-all` option.
-
-## 8. Filesystem warning before first boot
-
-The current reference source in `src/fs/fs.c` calls `dfs_mkfs()` if mounting the filesystem fails. This can format the filesystem at runtime after the main image boots, even when the flash helper did not write the filesystem partition. Review or disable that automatic-format path before booting a modified image on a watch containing original data.
-
-## 9. Useful SFTool options
-
-The scripts use these defaults (overridable with environment variables):
-
-```bash
-SFTOOL_BIN=sftool
-CHIP=SF32LB52
-MEM=nor
-BAUD=1000000
-CONNECT_ATTEMPTS=0
-```
-
-SFTool accepts multiple `FILE@ADDRESS:SIZE` inputs for `read_flash` and multiple `FILE@ADDRESS` inputs for `write_flash`. The flash helper enables `--verify`. Do not use `--erase-all` for routine firmware updates.
-
-## References
-
-- [OpenSiFli/sftool CLI documentation](https://github.com/OpenSiFli/sftool/blob/master/README_EN.md)
-- [SiFli SF32LB52x SDK documentation](https://docs.sifli.com/projects/sdk/latest/sf32lb52x/)
-- [Upstream HK10 Ultra 3 LB525 partition table](https://github.com/amir1387aht/hk_watchs_hack/blob/main/projects/hk10ultra3_firmware/v1/watch/project/eh-lb525_hcpu/ptab.json)
+The filesystem-formatting path in `src/fs/fs.c` should also be reviewed before booting modified firmware on a watch containing original data.
