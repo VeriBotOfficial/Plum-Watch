@@ -1,8 +1,8 @@
 # Plum Watch
 
-Custom firmware and companion app for the HK 10 Pro Max (SiFli SF32LB525).
+Custom firmware and companion app for the HK 10 Pro Max Plus (SiFli SF32LB525).
 
-This repository contains the Android companion app, a reference SiFli firmware project, UART dump/flash tools, and reverse-engineering documentation.
+This repository contains the Android companion app, the SiFli firmware project, UART dump/flash tools, and reverse-engineering documentation.
 
 ## Repository layout
 
@@ -10,87 +10,81 @@ This repository contains the Android companion app, a reference SiFli firmware p
 Plum-Watch/
 ├── app/                         # Android companion app
 ├── docs/                        # Hardware and firmware guides
-├── firmware/
-│   └── hk10promax/              # SiFli SDK project root
-│       ├── project/
-│       ├── src/
-│       └── disk/
+├── firmware/hk10promax/         # SiFli SDK project
 ├── scripts/                     # Dump and guarded flash helpers
-├── dumps/                       # Created by dump_firmware.sh to store dumps
+├── dumps/                       # Local firmware backups
 └── store/                       # Watchface and app catalogue
 ```
 
-
-**Important:** a matching reference partition table is not proof that a particular watch has the same live flash layout. Read and inspect the watch's own FTAB before using the reference offsets to dump other regions or flash anything.
-
 ## Start here
 
-1. Read [the dump/edit/flash tutorial](docs/TUTORIAL_dump_edit_flash.md).
-2. Check [the UART wiring guide](docs/HARDWARE_PINOUT_CP2102.md). The correct UART pads must be identified on the actual PCB; pad labels alone do not prove which UART is the ROM download interface.
-3. Read the live FTAB first:
+1. Read [the live FTAB dump guide](docs/TUTORIAL_dump_edit_flash.md).
+2. Check [the UART wiring guide](docs/HARDWARE_PINOUT_CP2102.md).
+3. Dump the live FTAB first, then dump all known flash-resident regions:
 
 ```bash
-./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-ftab
+./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-live ftab
+./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-live all
 ```
 
-4. After the live table has been checked against the reference, dump the mapped regions:
+## Live FTAB map
 
-```bash
-./scripts/dump_firmware.sh /dev/ttyUSB0 ./dumps/hk10promax-original all
+The checked-in `firmware/hk10promax/project/eh-lb525_hcpu/ptab.json` now follows the decoded HK10 Pro Max Plus FTAB.
+
+| Region | FTAB base | SFTool address | Size |
+|---|---:|---:|---:|
+| FTAB | `0x62000000` | `0x12000000` | `0x20000` allocation |
+| Calibration | `0x12005000` | `0x12005000` | `0x2000` |
+| Bootloader | `0x62060000` | `0x12060000` | `0x10000` |
+| Main / HCPU | `0x622C0000` | `0x122C0000` | `0x3B9000` |
+| Flash boot patch | `0x12000000` | `0x12000000` | `0x10000` |
+| Main pong / HCPU2 | `0x62680000` | `0x12680000` | `0x3B9000` |
+| RAM boot patch | `0x20010000` | — | `0x10000` |
+
+The FTAB file supplied for decoding is 32 KiB (`0x8000`); the FTAB allocation is 128 KiB (`0x20000`). The flash boot patch and calibration views overlap the low-flash address range. `bootloader_pong` aliases the primary bootloader address. `ram_boot_patch` is RAM, not a flash region.
+
+The decoded image table marks Bootloader, HCPU, and HCPU2 valid. It does not report valid LCPU or Boot images. The previous reference DFU and filesystem offsets are not part of this live map and are no longer used by the dump or flash scripts.
+
+## Windows: dump all firmware
+
+Run this in the SiFli SDK PowerShell directory. Change `COM7` to the watch's actual serial port:
+
+```powershell
+. .\export.ps2 sifli
+$Out = "B:\PlumOS\dumps\original\full-$(Get-Date -Format yyyyMMdd-HHmmss)"
+New-Item -ItemType Directory -Force $Out | Out-Null
+sftool -c SF32LB52 -m nor -p COM7 --baud 1000000 --before no_reset --after no_reset --connect-attempts 0 read_flash `
+  "$Out\ftab.bin@0x12000000:0x00008000" `
+  "$Out\flash_boot_patch.bin@0x12000000:0x00010000" `
+  "$Out\calibration.bin@0x12005000:0x00002000" `
+  "$Out\bootloader.bin@0x12060000:0x00010000" `
+  "$Out\main.bin@0x122C0000:0x003B9000" `
+  "$Out\main_pong.bin@0x12680000:0x003B9000"
+Get-FileHash "$Out\*.bin" -Algorithm SHA256
 ```
 
-5. Build from the SiFli SDK environment:
+The low-flash reads intentionally include overlapping views. SFTool supports multiple `FILE@ADDRESS:SIZE` inputs in one `read_flash` session. This captures every flash-resident region identified by the decoded FTAB; it cannot read `ram_boot_patch` because that entry is in RAM.
 
-```bash
-cd firmware/hk10promax/project
+## Build
+
+Use the configured SiFli SDK environment:
+
+```powershell
+cd B:\PlumOS\firmware\hk10promax\project
 scons --board=eh-lb525 -j8
 ```
 
-6. Flash the core build outputs only after keeping a verified original backup:
+The SFTool chip selector is `SF32LB52`; the SDK board selector remains `eh-lb525`.
 
-```bash
-./scripts/flash_firmware.sh /dev/ttyUSB0
-```
+## Flashing
 
-The flash helper writes FTAB, bootloader and main only. It does not overwrite DFU, the filesystem, DFU download/info storage, or the additional flash regions unless explicitly requested.
+The flash helper writes the non-overlapping bootloader and main image regions at the live addresses and deliberately leaves the overlapping low-flash FTAB/patch area untouched. Keep a complete original dump before any write.
 
-## Reference flash map
+The reference source in `src/fs/fs.c` also contains an automatic filesystem-format path when mounting fails. Review that behaviour before booting modified firmware on a watch containing original data.
 
-The following C-BUS addresses are derived from the `eh-lb525_hcpu/ptab.json` reference table. The `flash2` memory base is `0x62000000`; the table's offsets are applied to its C-BUS alias at `0x12000000`.
+## Hardware
 
-| Region | C-BUS address | Size | Notes |
-|---|---:|---:|---|
-| FTAB | `0x12000000` | `0x00008000` | 32 KiB |
-| Bootloader | `0x12020000` | `0x00020000` | 128 KiB reserved |
-| Main | `0x12060000` | `0x00380000` | 3.5 MiB |
-| DFU | `0x123E0000` | `0x00080000` | 512 KiB |
-| DFU download | `0x12460000` | `0x00100000` | 1 MiB |
-| DFU info | `0x12560000` | `0x00020000` | 128 KiB |
-| Filesystem root | `0x12580000` | `0x07580000` | 117.5 MiB |
-| Flash part 2 | `0x19B00000` | `0x00080000` | 512 KiB |
-| Flash part 12 | `0x19B80000` | `0x00080000` | 512 KiB |
-
-These are reference values, not a substitute for reading the target watch's FTAB. The DFU C-BUS address is `0x123E0000`, derived from offset `0x003E0000`.
-
-## SFTool
-
-The SiFli SFTool CLI identifies this chip family as `SF32LB52` (not `SF32LB525`). The board/project configuration is `eh-lb525_hcpu`.
-
-Install SFTool from [OpenSiFli/sftool](https://github.com/OpenSiFli/sftool), then check the installed CLI with:
-
-```bash
-sftool --help
-sftool --version
-```
-
-The scripts use `SFTOOL_BIN`, `BAUD`, and `CONNECT_ATTEMPTS` environment variables when set. They default to a 1,000,000 baud connection and keep retrying until the watch enters the ROM download interface.
-
-## Safety and recovery
-
-- Use 3.3 V UART logic. Connect adapter GND, adapter TX to the watch's confirmed ROM-UART RX, and adapter RX to the watch's confirmed ROM-UART TX.
-- Do not connect the adapter's VCC, 3.3 V or 5 V power pin to the watch. Power the watch separately.
-- Never solder while the battery is connected.
-- Keep the complete original dump in at least two safe locations before flashing.
-- The flash helper requires an explicit typed confirmation and verifies writes.
-- The reference firmware's current `src/fs/fs.c` calls `dfs_mkfs()` if mounting fails. A custom firmware boot can therefore format the filesystem region at runtime even though the flash helper leaves that region untouched. Do not boot a modified image on the watch until this behaviour has been reviewed and the original filesystem has been backed up.
-- Flashing is not yet verified %100. No script can guarantee compatibility until the live FTAB and the actual ROM-UART interface are confirmed.
+- Use 3.3 V UART logic and confirm the ROM-UART pads on the actual PCB.
+- Connect GND, adapter TX to confirmed watch RX, and adapter RX to confirmed watch TX.
+- Do not connect adapter VCC; power the watch separately.
+- Disconnect the battery before soldering.
