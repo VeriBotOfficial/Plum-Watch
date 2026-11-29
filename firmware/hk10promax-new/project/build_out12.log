@@ -1,0 +1,17 @@
+scons: Reading SConscript files ...
+Board: eh-lb525_hcpu
+
+B:/hk_watchs_hack-main/projects/hk10promax_firmware/v1/watch/project\proj.conf:28: warning: attempt to assign the value 'n' to the undefined symbol PKG_USING_DFS_YAFFS
+
+error: Aborting due to Kconfig warnings
+
+AssertionError: Fail to generate .config and rtconfig.h:
+  File "B:\hk_watchs_hack-main\projects\hk10promax_firmware\v1\watch\project\SConstruct", line 25:
+    PrepareEnv()
+  File "B:\SiFli\tools\build\building.py", line 4816:
+    InitBuild(None, rtconfig.OUTPUT_DIR, board)
+  File "B:\SiFli\tools\build\building.py", line 3372:
+    ResolveBoardConfig(bsp_root, build_dir, board)
+  File "B:\SiFli\tools\build\building.py", line 3363:
+    assert retcode == 0, "Fail to generate .config and rtconfig.h"
+EXIT:False
