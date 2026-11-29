@@ -28,23 +28,23 @@ if os.path.isfile(sh8603b_path):
 
     disabled_layer_comment = '    // DO NOT enable layer here - let first frame flush enable it with correct framebuffer address'
     bootstrap_code = (
-        '    /* PLUM_WATCH_SH8603B_BOOTSTRAP */\\n'
-        '    HAL_StatusTypeDef bootstrap_status;\\n'
-        '    bootstrap_status = HAL_LCDC_SendLayerData2Reg(hlcdc, ((0x32 << 24) | (REG_WRITE_RAM << 8)), 4);\\n'
-        '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B initial frame transfer failed: %d", bootstrap_status);\\n'
-        '    bootstrap_status = HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);\\n'
+        '    /* PLUM_WATCH_SH8603B_BOOTSTRAP */\n'
+        '    HAL_StatusTypeDef bootstrap_status;\n'
+        '    bootstrap_status = HAL_LCDC_SendLayerData2Reg(hlcdc, ((0x32 << 24) | (REG_WRITE_RAM << 8)), 4);\n'
+        '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B initial frame transfer failed: %d", bootstrap_status);\n'
+        '    bootstrap_status = HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);\n'
         '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B layer enable failed: %d", bootstrap_status);'
     )
     # Undo the previously injected early transfer on already-prepared SDK trees.
     sh8603b_source = sh8603b_source.replace(bootstrap_code, disabled_layer_comment)
     if disabled_layer_comment in sh8603b_source:
         sh8603b_source = re.sub(
-            r'^[ \\t]*rt_kprintf\\("\\[SH8603B\\][\\s\\S]*?\\);[ \\t]*\\r?\\n',
+            r'^[ \t]*rt_kprintf\("\[SH8603B\][\s\S]*?\);[ \t]*\r?\n',
             '',
             sh8603b_source,
             flags=re.MULTILINE
         )
-        sh8603b_source = sh8603b_source.replace('#define DEBUG\\n', '')
+        sh8603b_source = sh8603b_source.replace('#define DEBUG\n', '')
 
 
     register_debug_block = """    if (Parameters && NbParameters > 0) {
