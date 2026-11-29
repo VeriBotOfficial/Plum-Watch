@@ -5,7 +5,6 @@
 #include "dfs_fs.h"
 #include "dfs_posix.h"
 #include "drv_flash.h"
-#include <custom_mem_map.h>
 #include <rtthread.h>
 #include "../flashdb/fdb.h"
 
