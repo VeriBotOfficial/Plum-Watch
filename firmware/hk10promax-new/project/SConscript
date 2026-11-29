@@ -88,7 +88,7 @@ if os.path.isfile(sh8603b_path):
     if (status != HAL_OK)
         LOG_E("SH8603B pixel transfer start failed: %d", status);
 }"""
-        sh8603b_source = sh8603b_source[:multi_start] + multi_replacement + sh8603b_source[multi_end + 3:]
+        sh8603b_source = sh8603b_source[:multi_start] + multi_replacement + '\n' + sh8603b_source[multi_end + 3:]
 
     pixel_start = sh8603b_source.find('static void LCD_WritePixel(')
     pixel_body = sh8603b_source.find('{', pixel_start)
@@ -102,7 +102,7 @@ if os.path.isfile(sh8603b_path):
     LCD_SetRegion(hlcdc, Xpos, Ypos, Xpos, Ypos);
     LCD_WriteReg(hlcdc, REG_WRITE_RAM, (uint8_t *)RGBCode, 2);
 }"""
-        sh8603b_source = sh8603b_source[:pixel_start] + pixel_replacement + sh8603b_source[pixel_end + 3:]
+        sh8603b_source = sh8603b_source[:pixel_start] + pixel_replacement + '\n' + sh8603b_source[pixel_end + 3:]
 
     region_start = sh8603b_source.find('static void LCD_SetRegion(')
     region_end = sh8603b_source.find('\n}\n', region_start)
