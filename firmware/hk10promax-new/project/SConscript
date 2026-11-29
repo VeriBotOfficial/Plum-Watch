@@ -104,24 +104,31 @@ if os.path.isfile(sh8603b_path):
 }"""
         sh8603b_source = sh8603b_source[:pixel_start] + pixel_replacement + sh8603b_source[pixel_end + 3:]
 
-    region_signature = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
+    region_start = sh8603b_source.find('static void LCD_SetRegion(')
+    region_end = sh8603b_source.find('\n}\n', region_start)
+    region_body = sh8603b_source[region_start:region_end] if region_start >= 0 and region_end >= 0 else ''
+    if 'PLUM_WATCH_SH8603B_REGION_BOUNDS' not in region_body:
+        region_signature = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
 {
     uint8_t parameter[4];
 """
-    region_guard = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
+        region_guard = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
 {
     uint8_t parameter[4];
 
+    /* PLUM_WATCH_SH8603B_REGION_BOUNDS */
     if ((Xpos0 > Xpos1) || (Ypos0 > Ypos1) ||
         (Xpos1 >= THE_LCD_PIXEL_WIDTH) || (Ypos1 >= THE_LCD_PIXEL_HEIGHT))
         return;
 """
-    sh8603b_source = sh8603b_source.replace(region_signature, region_guard, 1)
-    sh8603b_source = sh8603b_source.replace(
-        '    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
-        '    if (br > 100) br = 100;\n    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
-        1
-    )
+        sh8603b_source = sh8603b_source.replace(region_signature, region_guard, 1)
+
+    if 'PLUM_WATCH_SH8603B_BRIGHTNESS_CLAMP' not in sh8603b_source:
+        sh8603b_source = sh8603b_source.replace(
+            '    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
+            '    /* PLUM_WATCH_SH8603B_BRIGHTNESS_CLAMP */\n    if (br > 100) br = 100;\n    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
+            1
+        )
     sh8603b_source = sh8603b_source.replace(
         '    uint32_t data = LCD_ReadData(hlcdc, 0x0C, 1);\n    DEBUG_PRINTF("\\nSH8603B_color_format 0x%x \\n", data);',
         '    (void)LCD_ReadData(hlcdc, 0x0C, 1);',
