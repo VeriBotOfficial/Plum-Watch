@@ -1,0 +1,17 @@
+#APP specific configuration.
+# NOTE: cache memory choices (ROTATE_MEM_*, FREETYPE_CACHE_*, MESSAGE_CACHE_*,
+# IMAGE_CACHE_*_SIZE, FT_CACHE_SIZE) are now defined in the SDK's
+# middleware/lvgl/Kconfig_mem (v2.5+). Set them via proj.conf instead.
+
+config CUSTOM_MEM_MAP
+    bool
+	select custom_mem_map
+	default y if !SOC_SIMULATOR
+
+config SOLUTION_ALLOC_MEM
+    bool
+    default y
+
+config FREETYPE_TINY_FONT_FULL
+    bool
+    default y

@@ -1,0 +1,181 @@
+import os
+import sys
+import rtconfig
+from building import *
+
+# SCons allow custom command-line options
+from SCons.Script import AddOption, GetOption, Variables
+
+# Add a --add-disk flag
+AddOption(
+    '--add-disk',
+    action='store_true',
+    dest='add_disk',
+    default=False,
+    help='Build and include the filesystem disk image'
+)
+
+# Check SDK
+SIFLI_SDK = os.getenv('SIFLI_SDK')
+if not SIFLI_SDK:
+    print("[ERROR] Please run set_env.bat in root folder of SIFLI SDK to set environment.")
+    Exit(1)
+
+# Prepare environment
+PrepareEnv()
+
+################################## change rtconfig.xxx to customize build ########################################
+# Add bootloader project
+AddBootLoader(SIFLI_SDK, rtconfig.CHIP)
+
+# Set default compile options
+SifliEnv()
+
+# Prepare target
+TARGET = rtconfig.OUTPUT_DIR + rtconfig.TARGET_NAME + '.' + rtconfig.TARGET_EXT
+
+# Prepare building environment
+objs = PrepareBuilding(None)
+env = GetCurrentEnv()
+
+# Build application
+DoBuilding(TARGET, objs)
+
+# Add flash table build
+AddFTAB(SIFLI_SDK, rtconfig.CHIP)
+
+# Store watchfaces are staged for the target filesystem and simulator disk.
+# Each archive is preserved and expanded into an isolated directory for native resources.
+import json
+import os
+import shutil
+import zipfile
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlparse
+
+project_dir = Path(os.getcwd())
+# Walk up to find the repository root (contains the 'store' dir or is 3+ levels up)
+repo_root = project_dir
+for _ in range(5):
+    repo_root = repo_root.parent
+    if (repo_root / "store").is_dir() or (repo_root / "projects").is_dir():
+        break
+disk_path = (project_dir / ".." / "disk").resolve()
+watchfaces_source = repo_root / "store" / "watchfaces"
+catalogue_path = repo_root / "store" / "index.json"
+watchfaces_disk = disk_path / "watchfaces"
+
+if not catalogue_path.is_file():
+    print(f"[Watchfaces] Store catalogue not found at {catalogue_path}; skipping watchface bundling.")
+    watchface_entries = []
+else:
+    catalogue = json.loads(catalogue_path.read_text(encoding="utf-8"))
+    watchface_entries = catalogue.get("watchfaces", [])
+    if not isinstance(watchface_entries, list):
+        raise RuntimeError("Store catalogue has an invalid watchfaces list.")
+
+bundled_faces = []
+if watchface_entries:
+    if watchfaces_disk.exists():
+        shutil.rmtree(watchfaces_disk)
+    watchfaces_disk.mkdir(parents=True, exist_ok=True)
+
+    for face in watchface_entries:
+        if not isinstance(face, dict):
+            raise RuntimeError("Invalid watchface entry in Store catalogue.")
+        face_id = str(face.get("id", ""))
+        archive_url = str(face.get("archiveUrl", ""))
+        if not face_id or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for ch in face_id):
+            raise RuntimeError(f"Unsafe watchface ID in Store catalogue: {face_id!r}")
+        archive_name = unquote(Path(urlparse(archive_url).path).name)
+        if not archive_name.lower().endswith(".zip"):
+            raise RuntimeError(f"Invalid archive URL for watchface {face_id}.")
+        archive_path = watchfaces_source / archive_name
+        if not archive_path.is_file():
+            raise RuntimeError(f"Store watchface archive is missing: {archive_path}")
+
+        destination = watchfaces_disk / face_id
+        destination.mkdir(parents=True, exist_ok=True)
+        copied_archive = watchfaces_disk / (face_id + ".zip")
+        shutil.copy2(archive_path, copied_archive)
+
+        expanded_bytes = 0
+        file_count = 0
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            members = archive.infolist()
+            if not members or len(members) > 1024:
+                raise RuntimeError(f"Watchface {face_id} has an invalid file count.")
+            for member in members:
+                normalized = member.filename.replace("\\", "/")
+                relative = PurePosixPath(normalized)
+                if relative.is_absolute() or not relative.parts or any(part in ("", ".", "..") for part in relative.parts) or ":" in normalized:
+                    raise RuntimeError(f"Unsafe path in {archive_name}: {member.filename!r}")
+                if member.is_dir():
+                    (destination / Path(*relative.parts)).mkdir(parents=True, exist_ok=True)
+                    continue
+                expanded_bytes += member.file_size
+                file_count += 1
+                if expanded_bytes > 64 * 1024 * 1024 or file_count > 512:
+                    raise RuntimeError(f"Watchface {face_id} exceeds package limits.")
+                target = destination.joinpath(*relative.parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(member, "r") as source, target.open("wb") as output:
+                    shutil.copyfileobj(source, output)
+        bundled_faces.append({
+            "id": face_id,
+            "name": str(face.get("name") or face_id),
+            "archive": "/watchfaces/" + face_id + ".zip",
+            "directory": "/watchfaces/" + face_id + "/",
+            "fileCount": file_count,
+            "expandedBytes": expanded_bytes,
+            "rendering": face.get("rendering", {}),
+        })
+
+    (watchfaces_disk / "index.json").write_text(
+        json.dumps({"schemaVersion": 1, "watchfaces": bundled_faces}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    print(f"[Watchfaces] Bundled {len(bundled_faces)} Store packages ({sum(f['expandedBytes'] for f in bundled_faces):,} expanded bytes).")
+
+    if GetDepend('BSP_USING_PC_SIMULATOR'):
+        simulator_disk = project_dir / "build_pc_hcpu" / "disk" / "watchfaces"
+        if simulator_disk.exists():
+            shutil.rmtree(simulator_disk)
+        simulator_disk.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(watchfaces_disk, simulator_disk)
+        print(f"[Watchfaces] Simulator disk prepared at {simulator_disk}")
+
+# Include the watchface library in the physical filesystem image by default.
+# --add-disk remains supported for other optional disk content.
+include_disk = GetOption('add_disk') or bool(bundled_faces)
+if include_disk and not GetDepend('BSP_USING_PC_SIMULATOR'):
+    if GetDepend('RT_USING_DFS_ELMFAT'):
+        all_files = [
+            os.path.join(root, filename)
+            for root, _, files in os.walk(str(disk_path))
+            for filename in files
+        ]
+        if not all_files:
+            print("[WARNING] Filesystem image requested but disk folder is empty; skipping.")
+        else:
+            print(f"[SConscript] Generating ELMFAT filesystem image with {len(all_files)} files...")
+            fs_bins = []
+            for file_path in all_files:
+                bin_file = FileSystemBuild(file_path, env)
+                if not bin_file:
+                    print(f"[WARNING] FileSystemBuild ignored file: {file_path}")
+                    continue
+                fs_bins.append(bin_file)
+            if fs_bins:
+                AddCustomImg("fs_root", bin=fs_bins)
+                print(f"[INFO] Filesystem image added successfully with {len(fs_bins)} files.")
+    elif GetDepend('RT_USING_DFS_YAFFS'):
+        # This project mounts YAFFS. The SDK FileSystemBuild helper only emits
+        # ELMFAT images, so never feed its None result into AddCustomImg.
+        print("[Watchfaces] Packages staged; YAFFS image generation needs the board's verified NAND/NOR geometry.")
+    else:
+        print("[Watchfaces] No compatible filesystem image builder is configured; keeping staged files without altering the firmware image.")
+
+# Generate download .bat script
+GenDownloadScript(env)

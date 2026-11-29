@@ -1,0 +1,7 @@
+si SWD
+speed 10000
+r
+loadbin bootloader\bootloader.bin 0x62060000
+loadbin main.bin 0x622C0000
+loadbin ftab\ftab.bin 0x62000000
+exit

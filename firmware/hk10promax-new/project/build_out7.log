@@ -1,0 +1,96 @@
+scons: Reading SConscript files ...
+Board: eh-lb525_hcpu
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+Mkdir("src")
+Mkdir("resource/strings")
+Adding ftab subproject for chip: SF32LB52X (ptab v1/v2)
+fatal: not a git repository (or any of the parent directories): .git
+[Watchfaces] Store catalogue not found at B:\hk_watchs_hack-main\store\index.json; skipping watchface bundling.
+========
+Multi-Project Info
+--------
+full_name       main.bootloader
+parent          main
+bsp_root        B:\SiFli\example\boot_loader\project\butterflmicro\ram_v2
+build_dir       build_eh-lb525_hcpu/bootloader
+link_script     B:\SiFli\example/boot_loader/project/butterflmicro/ram_v2\link
+ptab            B:\hk_watchs_hack-main\projects\hk10promax_firmware\v1\watch\project\eh-lb525_hcpu\ptab.json
+embedded:       False
+--------
+full_name       main
+parent          
+bsp_root        B:\hk_watchs_hack-main\projects\hk10promax_firmware\v1\watch\project
+build_dir       build_eh-lb525_hcpu/
+link_script     B:\SiFli\drivers/cmsis/sf32lb52x/Templates/gcc/hcpu/link
+ptab            B:\hk_watchs_hack-main\projects\hk10promax_firmware\v1\watch\project\eh-lb525_hcpu\ptab.json
+--------
+full_name       main.ftab
+parent          main
+bsp_root        B:\SiFli\example\flash_table\sf32lb52x_common_v2
+build_dir       build_eh-lb525_hcpu/ftab
+link_script     B:\SiFli\drivers/cmsis/sf32lb52x/Templates/gcc/hcpu/link
+ptab            B:\hk_watchs_hack-main\projects\hk10promax_firmware\v1\watch\project\eh-lb525_hcpu\ptab.json
+embedded:       False
+========
+scons: done reading SConscript files.
+scons: Building targets ...
+scons: building associated VariantDir targets: build_eh-lb525_hcpu
+Generating build_eh-lb525_hcpu\bootloader\link_copy.lds ...
+Building compilation database build_eh-lb525_hcpu\bootloader\compile_commands.json
+Building compilation database build_eh-lb525_hcpu\compile_commands.json
+CC build_eh-lb525_hcpu\sifli_sdk\customer\peripherals\display\sh8603b\sh8603b.o
+Generating build_eh-lb525_hcpu\link_copy.lds ...
+Generating build_eh-lb525_hcpu\ftab\link_copy.lds ...
+LINK build_eh-lb525_hcpu\main.elf
+Building compilation database build_eh-lb525_hcpu\ftab\compile_commands.json
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: warning: build_eh-lb525_hcpu\main.elf has a LOAD segment with RWX permissions
+Generating build_eh-lb525_hcpu\main.bin ...
+Generating build_eh-lb525_hcpu\main.asm ...
+Generating build_eh-lb525_hcpu\main.hex ...
+Generating build_eh-lb525_hcpu\ftab\board\ftab.c ...
+CC build_eh-lb525_hcpu\ftab\board\ftab.o
+LINK build_eh-lb525_hcpu\ftab\ftab.elf
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-closer.o): in function `_close_r':
+closer.c:(.text._close_r+0xc): warning: _close is not implemented and will always fail
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-closer.o): note: the message above does not take linker garbage collection into account
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-lseekr.o): in function `_lseek_r':
+lseekr.c:(.text._lseek_r+0x10): warning: _lseek is not implemented and will always fail
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-lseekr.o): note: the message above does not take linker garbage collection into account
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-readr.o): in function `_read_r':
+readr.c:(.text._read_r+0x10): warning: _read is not implemented and will always fail
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-readr.o): note: the message above does not take linker garbage collection into account
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-writer.o): in function `_write_r':
+writer.c:(.text._write_r+0x10): warning: _write is not implemented and will always fail
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/thumb/v8-m.main+fp/hard\libg_nano.a(libc_a-writer.o): note: the message above does not take linker garbage collection into account
+C:/Users/Doruk/.sifli/tools/arm-none-eabi-gcc/14.2.1/bin/../lib/gcc/arm-none-eabi/14.2.1/../../../../arm-none-eabi/bin/ld.exe: warning: cannot find entry symbol entry; defaulting to 62000000
+Generating build_eh-lb525_hcpu\ftab\ftab.asm ...
+Generating build_eh-lb525_hcpu\ftab\ftab.bin ...
+Generating build_eh-lb525_hcpu\ftab\ftab.hex ...
+Generating build_eh-lb525_hcpu\download.bat ...
+Generated sftool param: build_eh-lb525_hcpu/sftool_param.json
+scons: done building targets.
+
+                                              main                             
++------------------------------------------------------------------------------
+| Region / Section         |            Total |             Used |             
+|--------------------------+------------------+------------------+-------------
+| ROM                      |      3,903,488 B |        924,178 B |      2,979,3
+|   .text                  |        582,848 B |                  |             
+|   .rodata                |        312,730 B |                  |             
+|   other                  |            568 B |                  |             
+| RAM                      |        523,008 B |        309,660 B |        213,3
+|   other                  |        229,596 B |                  |             
+|   .bss                   |         76,584 B |                  |             
+|   .data                  |          3,480 B |                  |             
+| PSRAM                    |     12,873,728 B |        500,000 B |     12,373,7
+|   other                  |        500,000 B |                  |             
++------------------------------------------------------------------------------
+  Binary size: 3,407,836 B
+
+================================================================================
+Memory Usage Analysis
+================================================================================
+================================================================================
+
+EXIT:True
