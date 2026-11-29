@@ -16,6 +16,37 @@ if GetBoardName() == 'pc_hcpu':
     pc_env = GetCurrentEnv()
     pc_env.AppendUnique(CCFLAGS=['/FIstdint.h'])
 
+# Apply the SH8603B first-frame fix before the SDK's display driver is compiled.
+# The driver lives in the external SiFli SDK, so keep the patch with this project.
+import re
+
+sh8603b_path = os.path.join(SIFLI_SDK, 'customer', 'peripherals', 'display', 'sh8603b', 'sh8603b.c')
+if os.path.isfile(sh8603b_path):
+    with open(sh8603b_path, 'r', encoding='utf-8') as source_file:
+        sh8603b_source = source_file.read()
+
+    bootstrap_marker = 'PLUM_WATCH_SH8603B_BOOTSTRAP'
+    disabled_layer_comment = '    // DO NOT enable layer here - let first frame flush enable it with correct framebuffer address'
+    if bootstrap_marker not in sh8603b_source and disabled_layer_comment in sh8603b_source:
+        sh8603b_source = re.sub(
+            r'^[ \\t]*rt_kprintf\\("\\[SH8603B\\][\\s\\S]*?\\);[ \\t]*\\r?\\n',
+            '',
+            sh8603b_source,
+            flags=re.MULTILINE
+        )
+        sh8603b_source = sh8603b_source.replace('#define DEBUG\\n', '')
+        bootstrap_code = (
+            '    /* PLUM_WATCH_SH8603B_BOOTSTRAP */\\n'
+            '    HAL_StatusTypeDef bootstrap_status;\\n'
+            '    bootstrap_status = HAL_LCDC_SendLayerData2Reg(hlcdc, ((0x32 << 24) | (REG_WRITE_RAM << 8)), 4);\\n'
+            '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B initial frame transfer failed: %d", bootstrap_status);\\n'
+            '    bootstrap_status = HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);\\n'
+            '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B layer enable failed: %d", bootstrap_status);'
+        )
+        sh8603b_source = sh8603b_source.replace(disabled_layer_comment, bootstrap_code, 1)
+        with open(sh8603b_path, 'w', encoding='utf-8', newline='') as source_file:
+            source_file.write(sh8603b_source)
+
 objs.extend(SConscript(os.path.join(SIFLI_SDK, 'SConscript'), variant_dir="sifli_sdk", duplicate=0))
 
 # Add application source code
