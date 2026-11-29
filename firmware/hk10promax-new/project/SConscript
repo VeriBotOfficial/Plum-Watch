@@ -35,8 +35,39 @@ if os.path.isfile(sh8603b_path):
         '    bootstrap_status = HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);\n'
         '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B layer enable failed: %d", bootstrap_status);'
     )
-    # Undo the previously injected early transfer on already-prepared SDK trees.
-    sh8603b_source = sh8603b_source.replace(bootstrap_code, disabled_layer_comment)
+    # Restore the SDK's stock SH8603B bootstrap sequence. The layer is
+    # disabled immediately before this point; it must be primed and re-enabled
+    # before LVGL starts issuing asynchronous flushes.
+    stock_layer_init = (
+        '    HAL_LCDC_SendLayerData2Reg(hlcdc, ((0x32 << 24) | (REG_WRITE_RAM << 8)), 4);\\n'
+        '    HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);'
+    )
+    sh8603b_source = sh8603b_source.replace(disabled_layer_comment, stock_layer_init)
+    sh8603b_source = sh8603b_source.replace(bootstrap_code, stock_layer_init)
+
+    # Match the stock driver's TE policy. A one-shot TE=0 override is consumed
+    # by a transfer; keeping it here would not permanently disable TE and can
+    # desynchronize later LVGL flushes from the controller's configured mode.
+    sh8603b_source = re.sub(
+        r'^[ \\t]*HAL_LCDC_Next_Frame_TE\\(hlcdc, 0\\);[ \\t]*// Disable TE wait[^\\r\\n]*\\r?\\n',
+        '',
+        sh8603b_source,
+        flags=re.MULTILINE
+    )
+    sh8603b_source = re.sub(
+        r'#ifdef LCD_SH8603B_VSYNC_ENABLE\\s*\\n[ \\t]*HAL_LCDC_Next_Frame_TE\\(hlcdc, 0\\);\\s*\\n#else\\s*\\n#endif',
+        '#ifdef LCD_SH8603B_VSYNC_ENABLE\\n    HAL_LCDC_Next_Frame_TE(hlcdc, 1);\\n#endif',
+        sh8603b_source,
+        count=1
+    )
+
+    if disabled_layer_comment in sh8603b_source:
+        raise RuntimeError("SH8603B bootstrap marker was not replaced; refusing to build a display-disabled firmware.")
+    if 'HAL_LCDC_LayerEnable(hlcdc, HAL_LCDC_LAYER_DEFAULT);' not in sh8603b_source:
+        raise RuntimeError("SH8603B default LCD layer is never enabled; refusing to build a display-disabled firmware.")
+    if 'HAL_LCDC_Next_Frame_TE(hlcdc, 0);  // Disable TE wait' in sh8603b_source:
+        raise RuntimeError("Obsolete forced TE override remains in SH8603B initialization.")
+
     if disabled_layer_comment in sh8603b_source:
         sh8603b_source = re.sub(
             r'^[ \t]*rt_kprintf\("\[SH8603B\][\s\S]*?\);[ \t]*\r?\n',
