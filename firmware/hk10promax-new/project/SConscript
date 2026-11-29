@@ -16,14 +16,15 @@ if GetBoardName() == 'pc_hcpu':
     pc_env = GetCurrentEnv()
     pc_env.AppendUnique(CCFLAGS=['/FIstdint.h'])
 
-# Apply the SH8603B first-frame fix before the SDK's display driver is compiled.
-# The driver lives in the external SiFli SDK, so keep the patch with this project.
+# Apply the SH8603B display fixes before the SDK driver is compiled.
+# The driver itself lives in the external SiFli SDK.
 import re
 
 sh8603b_path = os.path.join(SIFLI_SDK, 'customer', 'peripherals', 'display', 'sh8603b', 'sh8603b.c')
 if os.path.isfile(sh8603b_path):
     with open(sh8603b_path, 'r', encoding='utf-8') as source_file:
         sh8603b_source = source_file.read()
+    original_source = sh8603b_source
 
     bootstrap_marker = 'PLUM_WATCH_SH8603B_BOOTSTRAP'
     disabled_layer_comment = '    // DO NOT enable layer here - let first frame flush enable it with correct framebuffer address'
@@ -44,6 +45,90 @@ if os.path.isfile(sh8603b_path):
             '    if (bootstrap_status != HAL_OK) LOG_E("SH8603B layer enable failed: %d", bootstrap_status);'
         )
         sh8603b_source = sh8603b_source.replace(disabled_layer_comment, bootstrap_code, 1)
+
+    register_debug_block = """    if (Parameters && NbParameters > 0) {
+        rt_kprintf(" [");
+        for (uint32_t i = 0; i < NbParameters && i < 16; i++) {
+            rt_kprintf(" 0x%02X", Parameters[i]);
+        }
+        if (NbParameters > 16) rt_kprintf(" ...");
+        rt_kprintf(" ]");
+    }
+    rt_kprintf("\\r\\n");
+"""
+    sh8603b_source = sh8603b_source.replace(register_debug_block, '')
+
+    multi_start = sh8603b_source.find('static void LCD_WriteMultiplePixels(')
+    multi_body = sh8603b_source.find('{', multi_start)
+    multi_end = sh8603b_source.find('\n}\n', multi_body)
+    if multi_start >= 0 and multi_body >= 0 and multi_end >= 0:
+        multi_replacement = """static void LCD_WriteMultiplePixels(LCDC_HandleTypeDef *hlcdc, const uint8_t *RGBCode, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
+{
+    HAL_StatusTypeDef status;
+
+    if ((RGBCode == NULL) || (Xpos0 > Xpos1) || (Ypos0 > Ypos1) ||
+        (Xpos1 >= THE_LCD_PIXEL_WIDTH) || (Ypos1 >= THE_LCD_PIXEL_HEIGHT))
+    {
+        LOG_E("SH8603B rejected invalid pixel region");
+        return;
+    }
+
+    status = HAL_LCDC_LayerSetData(hlcdc, HAL_LCDC_LAYER_DEFAULT, (uint8_t *)RGBCode, Xpos0, Ypos0, Xpos1, Ypos1);
+    if (status != HAL_OK)
+    {
+        LOG_E("SH8603B layer data setup failed: %d", status);
+        return;
+    }
+
+    if (QAD_SPI_ITF == lcdc_int_cfg.lcd_itf)
+        status = HAL_LCDC_SendLayerData2Reg_IT(hlcdc, ((0x32 << 24) | (REG_WRITE_RAM << 8)), 4);
+    else
+        status = HAL_LCDC_SendLayerData2Reg_IT(hlcdc, REG_WRITE_RAM, 1);
+
+    if (status != HAL_OK)
+        LOG_E("SH8603B pixel transfer start failed: %d", status);
+}"""
+        sh8603b_source = sh8603b_source[:multi_start] + multi_replacement + sh8603b_source[multi_end + 3:]
+
+    pixel_start = sh8603b_source.find('static void LCD_WritePixel(')
+    pixel_body = sh8603b_source.find('{', pixel_start)
+    pixel_end = sh8603b_source.find('\n}\n', pixel_body)
+    if pixel_start >= 0 and pixel_body >= 0 and pixel_end >= 0:
+        pixel_replacement = """static void LCD_WritePixel(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos, uint16_t Ypos, const uint8_t *RGBCode)
+{
+    if ((RGBCode == NULL) || (Xpos >= THE_LCD_PIXEL_WIDTH) || (Ypos >= THE_LCD_PIXEL_HEIGHT))
+        return;
+
+    LCD_SetRegion(hlcdc, Xpos, Ypos, Xpos, Ypos);
+    LCD_WriteReg(hlcdc, REG_WRITE_RAM, (uint8_t *)RGBCode, 2);
+}"""
+        sh8603b_source = sh8603b_source[:pixel_start] + pixel_replacement + sh8603b_source[pixel_end + 3:]
+
+    region_signature = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
+{
+    uint8_t parameter[4];
+"""
+    region_guard = """static void LCD_SetRegion(LCDC_HandleTypeDef *hlcdc, uint16_t Xpos0, uint16_t Ypos0, uint16_t Xpos1, uint16_t Ypos1)
+{
+    uint8_t parameter[4];
+
+    if ((Xpos0 > Xpos1) || (Ypos0 > Ypos1) ||
+        (Xpos1 >= THE_LCD_PIXEL_WIDTH) || (Ypos1 >= THE_LCD_PIXEL_HEIGHT))
+        return;
+"""
+    sh8603b_source = sh8603b_source.replace(region_signature, region_guard, 1)
+    sh8603b_source = sh8603b_source.replace(
+        '    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
+        '    if (br > 100) br = 100;\n    uint8_t bright = (uint8_t)((int)SH8603B_BRIGHTNESS_MAX * br / 100);',
+        1
+    )
+    sh8603b_source = sh8603b_source.replace(
+        '    uint32_t data = LCD_ReadData(hlcdc, 0x0C, 1);\n    DEBUG_PRINTF("\\nSH8603B_color_format 0x%x \\n", data);',
+        '    (void)LCD_ReadData(hlcdc, 0x0C, 1);',
+        1
+    )
+
+    if sh8603b_source != original_source:
         with open(sh8603b_path, 'w', encoding='utf-8', newline='') as source_file:
             source_file.write(sh8603b_source)
 
