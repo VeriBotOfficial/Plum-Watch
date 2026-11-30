@@ -6,6 +6,7 @@
 #include <time.h>
 #endif
 #include "lvsf.h"
+#include "lvsf_ft_reg.h"
 #include "lvsf_gesture.h"
 #include <lv_ext_resource_manager.h>
 #include <rtthread.h>
@@ -16,6 +17,12 @@
 #include "flashdb/fdb.h"
 
 LV_IMG_DECLARE(img_settings);
+static const lv_font_t *settings_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Medium", size);
+    return font ? font : LV_FONT_DEFAULT;
+}
+
 #define APP_ID "Settings"
 #define SETTINGS_BG 0x000000
 #define SETTINGS_CARD 0x222326
@@ -203,7 +210,7 @@ static void settings_gesture_event(lv_event_t *e)
     if (code == LV_EVENT_PRESSED)
     {
         settings_gesture_start = point;
-        settings_gesture_tracking = point.x <= 42;
+        settings_gesture_tracking = point.x <= 54;
         settings_gesture_consumed = false;
         return;
     }
@@ -214,17 +221,14 @@ static void settings_gesture_event(lv_event_t *e)
 
     const lv_coord_t dx = point.x - settings_gesture_start.x;
     const lv_coord_t dy = point.y - settings_gesture_start.y;
-    if (dx >= 58 && LV_ABS(dy) <= 38)
+    if (dx >= 52 && LV_ABS(dy) <= 42)
     {
         settings_gesture_consumed = true;
         settings_gesture_tracking = false;
-        lv_indev_wait_release(indev);
         if (settings_page_history_count > 0)
             settings_show_page(settings_page_history[--settings_page_history_count]);
         else if (settings_current_page != SETTINGS_PAGE_HOME)
             settings_show_page(SETTINGS_PAGE_HOME);
-        else
-            gui_app_goback();
     }
 }
 
@@ -241,7 +245,7 @@ static void settings_add_menu_row(const char *title, const char *subtitle, int p
     (void)subtitle;
     lv_obj_t *row = lv_btn_create(settings_content);
     lv_obj_set_width(row, LV_PCT(100));
-    lv_obj_set_height(row, 76);
+    lv_obj_set_height(row, 84);
     lv_obj_set_style_bg_color(row, lv_color_hex(SETTINGS_CARD), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_bg_color(row, lv_color_hex(0x303238), LV_PART_MAIN | LV_STATE_PRESSED);
@@ -253,12 +257,12 @@ static void settings_add_menu_row(const char *title, const char *subtitle, int p
     lv_obj_add_event_cb(row, settings_open_page, LV_EVENT_CLICKED, (void *)(rt_ubase_t)page);
 
     lv_obj_t *icon = lv_obj_create(row);
-    lv_obj_set_size(icon, 40, 40);
+    lv_obj_set_size(icon, 44, 44);
     lv_obj_set_style_radius(icon, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(icon, lv_color_hex(accent), 0);
     lv_obj_set_style_bg_opa(icon, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(icon, 0, 0);
-    lv_obj_align(icon, LV_ALIGN_LEFT_MID, 12, 0);
+    lv_obj_align(icon, LV_ALIGN_LEFT_MID, 14, 0);
     lv_obj_clear_flag(icon, LV_OBJ_FLAG_SCROLLABLE);
 
     const char *symbol = "•";
@@ -274,19 +278,19 @@ static void settings_add_menu_row(const char *title, const char *subtitle, int p
     lv_obj_t *glyph = lv_label_create(icon);
     lv_label_set_text(glyph, symbol);
     lv_obj_set_style_text_color(glyph, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_font(glyph, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(glyph, settings_font(16), 0);
     lv_obj_center(glyph);
 
     lv_obj_t *name = lv_label_create(row);
     lv_label_set_text(name, title);
     lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-    lv_obj_set_style_text_font(name, &lv_font_montserrat_20, 0);
-    lv_obj_align(name, LV_ALIGN_LEFT_MID, 62, 0);
+    lv_obj_set_style_text_font(name, settings_font(20), 0);
+    lv_obj_align(name, LV_ALIGN_LEFT_MID, 68, 0);
 
     lv_obj_t *chevron = lv_label_create(row);
     lv_label_set_text(chevron, LV_SYMBOL_RIGHT);
     lv_obj_set_style_text_color(chevron, lv_color_hex(0x77787D), 0);
-    lv_obj_set_style_text_font(chevron, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(chevron, settings_font(14), 0);
     lv_obj_align(chevron, LV_ALIGN_RIGHT_MID, -14, 0);
 
     settings_animate_in(row);
@@ -297,7 +301,7 @@ static void settings_add_section(const char *text)
     lv_obj_t *label = lv_label_create(settings_content);
     lv_label_set_text(label, text);
     lv_obj_set_style_text_color(label, lv_color_hex(SETTINGS_MUTED), 0);
-    lv_obj_set_style_text_font(label, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(label, settings_font(12), 0);
     lv_obj_set_style_text_letter_space(label, 1, 0);
     lv_obj_set_width(label, LV_PCT(100));
 }
@@ -306,12 +310,12 @@ static void settings_add_info(const char *title, const char *value, lv_coord_t h
 {
     lv_obj_t *row = settings_card(settings_content, height > 0 ? height : 68);
     lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
-    settings_label(row, title, 0, 0, &lv_font_montserrat_16, SETTINGS_TEXT);
+    settings_label(row, title, 0, 0, settings_font(16), SETTINGS_TEXT);
 
     lv_obj_t *detail = lv_label_create(row);
     lv_label_set_text(detail, value);
     lv_obj_set_style_text_color(detail, lv_color_hex(SETTINGS_MUTED), 0);
-    lv_obj_set_style_text_font(detail, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(detail, settings_font(16), 0);
     lv_obj_align(detail, LV_ALIGN_RIGHT_MID, 0, 0);
     settings_animate_in(row);
 }
@@ -342,13 +346,13 @@ static void settings_show_page(int page)
     }
     lv_label_set_text(settings_header_title, title);
     lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID,
-                  page == SETTINGS_PAGE_HOME ? 0 : 52, 0);
+                  page == SETTINGS_PAGE_HOME ? 0 : 60, 0);
 
     if (page == SETTINGS_PAGE_HOME)
     {
         char battery[20];
         settings_battery_text(battery, sizeof(battery));
-        settings_add_info("Battery", battery, 68);
+        settings_add_info("Battery", battery, 76);
         settings_add_menu_row("General", RT_NULL, SETTINGS_PAGE_GENERAL, 0x8E8E93);
         settings_add_menu_row("Display", RT_NULL, SETTINGS_PAGE_DISPLAY, 0xA45BE0);
         settings_add_menu_row("Time Format", RT_NULL, SETTINGS_PAGE_TIME, 0x1688F8);
@@ -357,8 +361,8 @@ static void settings_show_page(int page)
     }
     else if (page == SETTINGS_PAGE_GENERAL)
     {
-        settings_add_info("Model", "HK 10 Pro Max+", 68);
-        settings_add_info("Platform", "SiFli SF32LB525", 68);
+        settings_add_info("Model", "HK 10 Pro Max+", 76);
+        settings_add_info("Platform", "SiFli SF32LB525", 76);
         settings_add_menu_row("Time Format", RT_NULL, SETTINGS_PAGE_TIME, 0x1688F8);
     }
     else if (page == SETTINGS_PAGE_DISPLAY)
@@ -370,7 +374,7 @@ static void settings_show_page(int page)
         lv_obj_t *name = lv_label_create(card);
         lv_label_set_text(name, "Brightness");
         lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-        lv_obj_set_style_text_font(name, &lv_font_montserrat_16, 0);
+        lv_obj_set_style_text_font(name, settings_font(16), 0);
         lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, 0);
 
         lv_obj_t *value = lv_label_create(card);
@@ -378,7 +382,7 @@ static void settings_show_page(int page)
         snprintf(text, sizeof(text), "%d%%", brightness);
         lv_label_set_text(value, text);
         lv_obj_set_style_text_color(value, lv_color_hex(SETTINGS_MUTED), 0);
-        lv_obj_set_style_text_font(value, &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_font(value, settings_font(14), 0);
         lv_obj_align(value, LV_ALIGN_TOP_RIGHT, 0, 0);
 
         lv_obj_t *slider = lv_slider_create(card);
@@ -405,7 +409,7 @@ static void settings_show_page(int page)
         lv_obj_t *name = lv_label_create(card);
         lv_label_set_text(name, "24-hour clock");
         lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-        lv_obj_set_style_text_font(name, &lv_font_montserrat_16, 0);
+        lv_obj_set_style_text_font(name, settings_font(16), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
 
         lv_obj_t *sw = lv_switch_create(card);
@@ -422,18 +426,18 @@ static void settings_show_page(int page)
         char info[64];
         rt_memory_info(&total, &used, &max_used);
         snprintf(info, sizeof(info), "%lu KB used", (unsigned long)(used / 1024));
-        settings_add_info("Memory in use", info, 68);
+        settings_add_info("Memory in use", info, 76);
         snprintf(info, sizeof(info), "%lu KB total", (unsigned long)(total / 1024));
-        settings_add_info("Available memory", info, 68);
+        settings_add_info("Available memory", info, 76);
         snprintf(info, sizeof(info), "%lu KB peak", (unsigned long)(max_used / 1024));
-        settings_add_info("Peak usage", info, 68);
+        settings_add_info("Peak usage", info, 76);
     }
     else if (page == SETTINGS_PAGE_ABOUT)
     {
-        settings_add_info("Plum Watch", "Custom watch firmware", 68);
-        settings_add_info("Creator", "Doruk Çavdar", 68);
-        settings_add_info("Device", "HK 10 Pro Max+", 68);
-        settings_add_info("Chipset", "SiFli SF32LB525 family", 68);
+        settings_add_info("Plum Watch", "Custom watch firmware", 76);
+        settings_add_info("Creator", "Doruk Çavdar", 76);
+        settings_add_info("Device", "HK 10 Pro Max+", 76);
+        settings_add_info("Chipset", "SiFli SF32LB525 family", 76);
     }
 
     lv_obj_scroll_to_y(settings_content, 0, LV_ANIM_OFF);
@@ -449,12 +453,12 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(root, lv_color_hex(SETTINGS_BG), 0);
     lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(root, 0, 0);
-    lv_obj_set_style_pad_all(root, 18, 0);
-    lv_obj_set_style_pad_row(root, 10, 0);
+    lv_obj_set_style_pad_all(root, 14, 0);
+    lv_obj_set_style_pad_row(root, 12, 0);
     lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *header = lv_obj_create(root);
-    lv_obj_set_size(header, LV_PCT(100), 46);
+    lv_obj_set_size(header, LV_PCT(100), 54);
     lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(header, 0, 0);
     lv_obj_set_style_pad_all(header, 0, 0);
@@ -462,7 +466,7 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_align(header, LV_ALIGN_TOP_MID, 0, 0);
 
     settings_back_button = lv_btn_create(header);
-    lv_obj_set_size(settings_back_button, 44, 44);
+    lv_obj_set_size(settings_back_button, 50, 50);
     lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(SETTINGS_CARD), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(settings_back_button, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_radius(settings_back_button, LV_RADIUS_CIRCLE, LV_PART_MAIN);
@@ -480,12 +484,12 @@ static void settings_ui_init(lv_obj_t *parent)
     settings_header_title = lv_label_create(header);
     lv_label_set_text(settings_header_title, "Settings");
     lv_obj_set_style_text_color(settings_header_title, lv_color_hex(SETTINGS_ACCENT), 0);
-    lv_obj_set_style_text_font(settings_header_title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(settings_header_title, settings_font(20), 0);
     lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID, 0, 0);
 
     lv_obj_t *clock = lv_label_create(header);
     lv_obj_set_style_text_color(clock, lv_color_hex(SETTINGS_TEXT), 0);
-    lv_obj_set_style_text_font(clock, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(clock, settings_font(14), 0);
     lv_obj_align(clock, LV_ALIGN_RIGHT_MID, 0, 0);
     if (settings_clock_timer) lv_timer_del(settings_clock_timer);
     settings_clock_timer = lv_timer_create(settings_clock_update, 60000, clock);
@@ -494,11 +498,11 @@ static void settings_ui_init(lv_obj_t *parent)
     settings_content = lv_obj_create(root);
     lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSING, NULL);
-    lv_obj_set_size(settings_content, LV_PCT(100), LV_VER_RES_MAX - 88);
+    lv_obj_set_size(settings_content, LV_PCT(100), LV_VER_RES_MAX - 98);
     lv_obj_set_style_bg_opa(settings_content, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(settings_content, 0, 0);
     lv_obj_set_style_pad_all(settings_content, 0, 0);
-    lv_obj_set_style_pad_row(settings_content, 14, 0);
+    lv_obj_set_style_pad_row(settings_content, 16, 0);
     lv_obj_set_flex_flow(settings_content, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(settings_content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_set_scrollbar_mode(settings_content, LV_SCROLLBAR_MODE_OFF);
