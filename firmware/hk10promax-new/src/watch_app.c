@@ -223,6 +223,12 @@ static void app_watch_entry()
     load_configurations(lcd_device);
 
     gui_app_init(1);
+    /* Apply the bundled vector font as the inherited UI font as well. This
+     * covers framework and SDK labels that do not set a font explicitly. */
+    const lv_font_t *default_ui_font =
+        lvsf_get_font_by_name("SF_Pro_Display_Medium", 20);
+    if (default_ui_font)
+        lv_obj_set_style_text_font(lv_scr_act(), default_ui_font, LV_PART_MAIN);
     gui_app_run(WATCHFACE_APP_NAME);
 
     lv_disp_trig_activity(NULL);
