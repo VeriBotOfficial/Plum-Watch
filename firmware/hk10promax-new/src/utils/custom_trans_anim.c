@@ -284,14 +284,14 @@ static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint
         /* Closing: contract the app back into its launcher icon. */
         if (flag & FLAG_TRANS_ANIM_FG)
         {
-            /* Exiting App Screen: Scales down from 100% (256) to 12.5% (32) towards icon pivot & fades out */
+            /* Exiting App Screen: Scales down from 100% (256) to 6.25% (16) towards icon pivot & fades out */
             zoom_start = LV_IMG_ZOOM_NONE;
             zoom_end = LV_IMG_ZOOM_NONE / 16; // 6.25%
             opa_v = 255 - opa_v;
         }
         else
         {
-            /* Entering Background Main Menu: Scales down from 200% (448) to 100% (256) & fades in */
+            /* Entering Background Main Menu: Scales down from 150% (384) to 100% (256) & fades in */
             zoom_start = (LV_IMG_ZOOM_NONE * 2); // 448
             zoom_end = LV_IMG_ZOOM_NONE;
         }
@@ -301,13 +301,13 @@ static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint
         /* Opening: expand outward from the selected launcher icon. */
         if (flag & FLAG_TRANS_ANIM_FG)
         {
-            /* Entering App Screen: Scales up from 12.5% (32) at icon pivot to 100% (256) full screen & fades in */
+            /* Entering App Screen: Scales up from 6.25% (16) at icon pivot to 100% (256) full screen & fades in */
             zoom_start = LV_IMG_ZOOM_NONE / 16; // 6.25%
             zoom_end = LV_IMG_ZOOM_NONE;
         }
         else
         {
-            /* Exiting Background Main Menu: Scales up from 100% (256) to 200% (448) & fades out */
+            /* Exiting Background Main Menu: Scales up from 100% (256) to 150% (384) & fades out */
             zoom_start = LV_IMG_ZOOM_NONE;
             zoom_end = (LV_IMG_ZOOM_NONE * 3) / 2; // 150%
             opa_v = 255 - opa_v;
