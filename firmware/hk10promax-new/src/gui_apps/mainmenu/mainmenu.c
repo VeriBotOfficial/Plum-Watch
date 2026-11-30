@@ -1191,9 +1191,6 @@ static void on_resume(void)
 {
     /* MainMenu owns the honeycomb swipe surface, not app-back navigation. */
     lvsf_gesture_disable();
-    /* A resumed launcher is a fresh navigation origin. A later icon launch
-     * supplies its own live on-screen pivot in icon_event_callback(). */
-    cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
 }
 
 static void on_pause(void)
