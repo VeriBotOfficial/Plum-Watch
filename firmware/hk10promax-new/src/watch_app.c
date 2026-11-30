@@ -9,7 +9,6 @@
 #include "lv_ext_resource_manager.h"
 
 LV_IMG_DECLARE(plum_logo_white);
-#include "lv_freetype.h"
 #include "perf/btn_perf.h"
 #include "flashdb/fdb.h"
 #include "utils/datetime_utils.h"
@@ -202,7 +201,6 @@ static void app_watch_entry()
 
     lv_ex_data_pool_init();
     resource_init();
-    lv_freetype_open_font(true);
 
     int down_btn_id = perf_button_register(BSP_KEY1_PIN, DOWN_BUTTON_ACTIVE_POL);
     perf_button_add_trigger(down_btn_id, on_down_btn_callback);
@@ -222,7 +220,6 @@ static void app_watch_entry()
 
     lv_disp_trig_activity(NULL);
     boot_splash_show();
-    lvsf_gesture_init(lv_layer_top());
 
     int ms_delay = 0;
 

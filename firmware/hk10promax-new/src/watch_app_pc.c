@@ -7,7 +7,6 @@
 #include "lv_ext_resource_manager.h"
 
 LV_IMG_DECLARE(plum_logo_white);
-#include "lv_freetype.h"
 #include "utils/gl_styles.h"
 
 static void boot_splash_set_opa(void *obj, int32_t opa)
@@ -141,7 +140,6 @@ static void app_watch_entry(void *parameter)
 
     lv_ex_data_pool_init();
     resource_init();
-    lv_freetype_open_font(true);
     gs_init();
 
     gui_app_init();
@@ -149,7 +147,6 @@ static void app_watch_entry(void *parameter)
 
     lv_disp_trig_activity(NULL);
     boot_splash_show();
-    lvsf_gesture_init(lv_layer_top());
 
     while (1)
     {

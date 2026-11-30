@@ -2,6 +2,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdint.h>
+#include <rtdevice.h>
 #include "rtconfig.h"
 #include "lvsf.h"
 #include <lv_ext_resource_manager.h>
@@ -55,6 +56,8 @@ static lv_obj_t *weekday_label;
 static lv_obj_t *date_label;
 static lv_obj_t *fallback_time_label;
 static lv_timer_t *clock_timer;
+static lv_timer_t *battery_timer;
+static lv_obj_t *battery_label;
 static lv_timer_t *background_timer;
 static uint8_t active_package = 3;
 static uint8_t background_frame;
@@ -225,6 +228,38 @@ static void update_analog_hands(const struct tm *now)
         lv_img_set_pivot(analog_hands[i], 205, 435);
         lv_img_set_angle(analog_hands[i], angles[i]);
         lv_obj_set_pos(analog_hands[i], center_x - pivot_x, center_y - pivot_y);
+    }
+}
+
+static void update_battery_cb(lv_timer_t *timer)
+{
+    (void)timer;
+    if (!battery_label) return;
+
+    rt_device_t device = rt_device_find("bat1");
+    if (!device)
+    {
+        lv_label_set_text(battery_label, "BAT --");
+        return;
+    }
+
+    const rt_uint8_t channel = BSP_BATTERY_DETECT_ADC_CHANNEL;
+    if (rt_adc_enable((rt_adc_device_t)device, channel) != RT_EOK)
+    {
+        lv_label_set_text(battery_label, "BAT --");
+        return;
+    }
+
+    rt_uint32_t sample = rt_adc_read((rt_adc_device_t)device, channel);
+    rt_adc_disable((rt_adc_device_t)device, channel);
+
+    if (sample < 25000 || sample > 50000)
+        lv_label_set_text(battery_label, "BAT --");
+    else
+    {
+        char value[20];
+        snprintf(value, sizeof(value), "%.2f V", sample / 10000.0f);
+        lv_label_set_text(battery_label, value);
     }
 }
 
@@ -561,6 +596,12 @@ static void watchface_ui_init(lv_obj_t *parent)
     build_package_face();
     if (!background_image)
         build_fallback_face();
+
+    battery_label = lv_label_create(root);
+    lv_obj_set_style_text_color(battery_label, lv_color_hex(WF_MUTED), 0);
+    lv_obj_set_style_text_font(battery_label, &lv_font_montserrat_12, 0);
+    lv_obj_align(battery_label, LV_ALIGN_TOP_RIGHT, -20, 18);
+    update_battery_cb(NULL);
 }
 
 /* Called by boot_splash_show to fade in the watchface root during cross-fade */
@@ -588,6 +629,8 @@ static void on_start(void)
     watchface_ui_init(lv_scr_act());
     if (clock_timer) lv_timer_del(clock_timer);
     clock_timer = lv_timer_create(update_clock_cb, 1000, NULL);
+    if (battery_timer) lv_timer_del(battery_timer);
+    battery_timer = lv_timer_create(update_battery_cb, 60000, NULL);
 }
 
 static void on_stop(void)
@@ -597,6 +640,12 @@ static void on_stop(void)
         lv_timer_del(clock_timer);
         clock_timer = NULL;
     }
+    if (battery_timer)
+    {
+        lv_timer_del(battery_timer);
+        battery_timer = NULL;
+    }
+    battery_label = NULL;
     if (background_timer)
     {
         lv_timer_del(background_timer);

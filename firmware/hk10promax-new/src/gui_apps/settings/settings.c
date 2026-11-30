@@ -38,9 +38,15 @@ static lv_obj_t *settings_content;
 static lv_obj_t *settings_header_title;
 static lv_obj_t *settings_back_button;
 static int settings_current_page;
+static int settings_page_history[8];
+static uint8_t settings_page_history_count;
+static lv_point_t settings_gesture_start;
+static bool settings_gesture_tracking;
+static bool settings_gesture_consumed;
 static int settings_24_hour = 1;
 
 static void settings_show_page(int page);
+static void settings_navigate_to_page(int page);
 
 static void settings_opa_anim(void *var, int32_t value)
 {
@@ -111,6 +117,32 @@ static lv_obj_t *settings_card(lv_obj_t *parent, lv_coord_t height)
     return card;
 }
 
+static void settings_battery_text(char *text, size_t capacity)
+{
+    rt_device_t device = rt_device_find("bat1");
+    if (!device)
+    {
+        snprintf(text, capacity, "Unavailable");
+        return;
+    }
+
+    const rt_uint8_t channel = BSP_BATTERY_DETECT_ADC_CHANNEL;
+    if (rt_adc_enable((rt_adc_device_t)device, channel) != RT_EOK)
+    {
+        snprintf(text, capacity, "Unavailable");
+        return;
+    }
+
+    rt_uint32_t sample = rt_adc_read((rt_adc_device_t)device, channel);
+    rt_adc_disable((rt_adc_device_t)device, channel);
+
+    /* SiFli rt_adc_read() returns 0.1 mV units on the VBAT channel. */
+    if (sample < 25000 || sample > 50000)
+        snprintf(text, capacity, "Unavailable");
+    else
+        snprintf(text, capacity, "%.2f V", sample / 10000.0f);
+}
+
 static void settings_label(lv_obj_t *parent, const char *text, lv_coord_t x, lv_coord_t y,
                            const lv_font_t *font, uint32_t color)
 {
@@ -146,13 +178,59 @@ static void settings_brightness_event(lv_event_t *e)
 static void settings_open_page(lv_event_t *e)
 {
     int page = (int)(rt_ubase_t)lv_event_get_user_data(e);
-    settings_show_page(page);
+    settings_navigate_to_page(page);
 }
 
 static void settings_back_event(lv_event_t *e)
 {
     (void)e;
-    settings_show_page(SETTINGS_PAGE_HOME);
+    if (settings_page_history_count > 0)
+        settings_show_page(settings_page_history[--settings_page_history_count]);
+    else if (settings_current_page != SETTINGS_PAGE_HOME)
+        settings_show_page(SETTINGS_PAGE_HOME);
+}
+
+static void settings_gesture_event(lv_event_t *e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    lv_indev_t *indev = lv_indev_get_act();
+    if (!indev) return;
+
+    lv_point_t point;
+    lv_indev_get_point(indev, &point);
+
+    if (code == LV_EVENT_PRESSED)
+    {
+        settings_gesture_start = point;
+        settings_gesture_tracking = point.x <= 42;
+        settings_gesture_consumed = false;
+        return;
+    }
+
+    if (code != LV_EVENT_PRESSING || !settings_gesture_tracking ||
+        settings_gesture_consumed)
+        return;
+
+    const lv_coord_t dx = point.x - settings_gesture_start.x;
+    const lv_coord_t dy = point.y - settings_gesture_start.y;
+    if (dx >= 58 && LV_ABS(dy) <= 38)
+    {
+        settings_gesture_consumed = true;
+        settings_gesture_tracking = false;
+        lv_indev_wait_release(indev);
+        if (settings_page_history_count > 0)
+            settings_show_page(settings_page_history[--settings_page_history_count]);
+        else if (settings_current_page != SETTINGS_PAGE_HOME)
+            settings_show_page(SETTINGS_PAGE_HOME);
+    }
+}
+
+static void settings_navigate_to_page(int page)
+{
+    if (page == settings_current_page) return;
+    if (settings_page_history_count < sizeof(settings_page_history) / sizeof(settings_page_history[0]))
+        settings_page_history[settings_page_history_count++] = settings_current_page;
+    settings_show_page(page);
 }
 
 static void settings_add_menu_row(const char *title, const char *subtitle, int page, uint32_t accent)
@@ -168,6 +246,7 @@ static void settings_add_menu_row(const char *title, const char *subtitle, int p
     lv_obj_set_style_border_width(row, 0, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(row, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(row, 0, LV_PART_MAIN);
+    lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
     lv_obj_add_event_cb(row, settings_open_page, LV_EVENT_CLICKED, (void *)(rt_ubase_t)page);
 
     lv_obj_t *icon = lv_obj_create(row);
@@ -224,6 +303,7 @@ static void settings_add_info(const char *title, const char *value, lv_coord_t h
 {
     (void)height;
     lv_obj_t *row = settings_card(settings_content, 58);
+    lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
     settings_label(row, title, 0, 0, &lv_font_montserrat_14, SETTINGS_TEXT);
 
     lv_obj_t *detail = lv_label_create(row);
@@ -264,6 +344,9 @@ static void settings_show_page(int page)
 
     if (page == SETTINGS_PAGE_HOME)
     {
+        char battery[20];
+        settings_battery_text(battery, sizeof(battery));
+        settings_add_info("Battery", battery, 58);
         settings_add_menu_row("General", RT_NULL, SETTINGS_PAGE_GENERAL, 0x8E8E93);
         settings_add_menu_row("Display", RT_NULL, SETTINGS_PAGE_DISPLAY, 0xA45BE0);
         settings_add_menu_row("Time Format", RT_NULL, SETTINGS_PAGE_TIME, 0x1688F8);
@@ -281,6 +364,7 @@ static void settings_show_page(int page)
         int brightness = kv_get_int("lcd_brightness", 100);
         if (brightness < 10 || brightness > 100) brightness = 100;
         lv_obj_t *card = settings_card(settings_content, 112);
+        lv_obj_add_flag(card, LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_t *name = lv_label_create(card);
         lv_label_set_text(name, "Brightness");
         lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
@@ -296,6 +380,7 @@ static void settings_show_page(int page)
         lv_obj_align(value, LV_ALIGN_TOP_RIGHT, 0, 0);
 
         lv_obj_t *slider = lv_slider_create(card);
+        lv_obj_add_flag(slider, LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_set_width(slider, LV_PCT(100));
         lv_obj_align(slider, LV_ALIGN_BOTTOM_MID, 0, -3);
         lv_slider_set_range(slider, 10, 100);
@@ -314,6 +399,7 @@ static void settings_show_page(int page)
     else if (page == SETTINGS_PAGE_TIME)
     {
         lv_obj_t *card = settings_card(settings_content, 78);
+        lv_obj_add_flag(card, LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_t *name = lv_label_create(card);
         lv_label_set_text(name, "24-hour clock");
         lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
@@ -321,6 +407,7 @@ static void settings_show_page(int page)
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
 
         lv_obj_t *sw = lv_switch_create(card);
+        lv_obj_add_flag(sw, LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_set_style_anim_time(sw, 160, LV_PART_MAIN);
         lv_obj_align(sw, LV_ALIGN_RIGHT_MID, 0, 0);
         if (settings_24_hour) lv_obj_add_state(sw, LV_STATE_CHECKED);
@@ -402,6 +489,8 @@ static void settings_ui_init(lv_obj_t *parent)
     settings_clock_update(settings_clock_timer);
 
     settings_content = lv_obj_create(root);
+    lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSING, NULL);
     lv_obj_set_size(settings_content, LV_PCT(100), LV_VER_RES_MAX - 76);
     lv_obj_set_style_bg_opa(settings_content, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(settings_content, 0, 0);
@@ -421,6 +510,9 @@ static void settings_ui_init(lv_obj_t *parent)
 static void on_start(void)
 {
     settings_content = RT_NULL;
+    settings_page_history_count = 0;
+    settings_gesture_tracking = false;
+    settings_gesture_consumed = false;
     settings_back_button = RT_NULL;
     settings_header_title = RT_NULL;
     settings_ui_init(lv_scr_act());
