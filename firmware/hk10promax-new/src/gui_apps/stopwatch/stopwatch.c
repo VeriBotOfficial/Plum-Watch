@@ -1,5 +1,6 @@
 #include "rtconfig.h"
 #include <stdio.h>
+#include <stdint.h>
 #if defined(BSP_USING_PC_SIMULATOR)
 #include <windows.h>
 #else
