@@ -6,6 +6,7 @@
 #include <time.h>
 #endif
 #include "lvsf.h"
+#include "lvsf_ft_reg.h"
 #include <lv_ext_resource_manager.h>
 #include <rtthread.h>
 #include "gui_app_fwk.h"
@@ -13,6 +14,12 @@
 #include "custom_trans_anim.h"
 
 LV_IMG_DECLARE(img_stopwatch);
+
+static const lv_font_t *stopwatch_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Medium", size);
+    return font ? font : LV_FONT_DEFAULT;
+}
 
 #define APP_ID "Stopwatch"
 
@@ -154,7 +161,7 @@ static void stopwatch_ui_init(lv_obj_t *parent)
 
     lv_obj_t *clock=lv_label_create(cont);
     lv_obj_set_style_text_color(clock,lv_color_white(),0);
-    lv_obj_set_style_text_font(clock,&lv_font_montserrat_14,0);
+    lv_obj_set_style_text_font(clock,stopwatch_font(14),0);
     lv_obj_align(clock,LV_ALIGN_TOP_RIGHT,-20,18);
     if (clock_timer) lv_timer_del(clock_timer);
     clock_timer = lv_timer_create(stopwatch_clock_cb, 60000, clock);
@@ -163,7 +170,7 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_t *title=lv_label_create(cont);
     lv_label_set_text(title,"Stopwatch");
     lv_obj_set_style_text_color(title,lv_color_white(),0);
-    lv_obj_set_style_text_font(title,&lv_font_montserrat_20,0);
+    lv_obj_set_style_text_font(title,stopwatch_font(20),0);
     lv_obj_align(title,LV_ALIGN_TOP_MID,0,38);
 
     time_label=lv_label_create(cont);
@@ -172,7 +179,7 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_set_style_text_align(time_label,LV_TEXT_ALIGN_CENTER,0);
     lv_obj_align(time_label,LV_ALIGN_TOP_MID,0,92);
     lv_obj_set_style_text_color(time_label,lv_color_white(),0);
-    lv_obj_set_style_text_font(time_label,&lv_font_montserrat_36,0);
+    lv_obj_set_style_text_font(time_label,stopwatch_font(36),0);
     lv_label_set_text(time_label,"00:00.00");
 
     lap_list=lv_list_create(cont);
@@ -208,7 +215,7 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_add_event_cb(lap,btn_lap_reset_cb,LV_EVENT_CLICKED,NULL);
     lv_obj_t *lap_label=lv_label_create(lap);
     lv_label_set_text(lap_label,"Lap / Reset");
-    lv_obj_set_style_text_font(lap_label,&lv_font_montserrat_16,0);
+    lv_obj_set_style_text_font(lap_label,stopwatch_font(16),0);
     lv_obj_center(lap_label);
 
     if(!timer) timer=lv_timer_create(timer_cb,50,NULL);
