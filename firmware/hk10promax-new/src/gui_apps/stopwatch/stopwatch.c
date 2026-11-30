@@ -183,7 +183,7 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_label_set_text(time_label,"00:00.00");
 
     lap_list=lv_list_create(cont);
-    lv_obj_set_size(lap_list,LV_HOR_RES_MAX-42,126);
+    lv_obj_set_size(lap_list,LV_HOR_RES_MAX-48,126);
     lv_obj_align(lap_list,LV_ALIGN_TOP_MID,0,165);
     lv_obj_set_style_bg_color(lap_list,lv_color_hex(0x202124),0);
     lv_obj_set_style_border_width(lap_list,0,0);
@@ -192,8 +192,8 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_set_scrollbar_mode(lap_list,LV_SCROLLBAR_MODE_OFF);
 
     btn_start_pause=lv_btn_create(cont);
-    lv_obj_set_size(btn_start_pause,LV_HOR_RES_MAX/2-30,56);
-    lv_obj_align(btn_start_pause,LV_ALIGN_BOTTOM_LEFT,18,-18);
+    lv_obj_set_size(btn_start_pause,LV_HOR_RES_MAX/2-24,62);
+    lv_obj_align(btn_start_pause,LV_ALIGN_BOTTOM_LEFT,16,-16);
     lv_obj_set_style_bg_color(btn_start_pause,lv_color_hex(0x239B62),0);
     lv_obj_set_style_bg_color(btn_start_pause,lv_color_hex(0x2DAD70),LV_PART_MAIN | LV_STATE_PRESSED);
 
@@ -205,8 +205,8 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_center(btn_start_pause_label);
 
     lv_obj_t *lap=lv_btn_create(cont);
-    lv_obj_set_size(lap,LV_HOR_RES_MAX/2-30,56);
-    lv_obj_align(lap,LV_ALIGN_BOTTOM_RIGHT,-18,-18);
+    lv_obj_set_size(lap,LV_HOR_RES_MAX/2-24,62);
+    lv_obj_align(lap,LV_ALIGN_BOTTOM_RIGHT,-16,-16);
     lv_obj_set_style_bg_color(lap,lv_color_hex(0x303136),0);
     lv_obj_set_style_bg_color(lap,lv_color_hex(0x414249),LV_PART_MAIN | LV_STATE_PRESSED);
 
