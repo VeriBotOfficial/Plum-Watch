@@ -281,12 +281,12 @@ static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint
 
     if (flag & FLAG_TRANS_ANIM_REVERSE)
     {
-        /* App Closing / Goback Animation (Reversed WatchOS Transition) */
+        /* Closing: contract the app back into its launcher icon. */
         if (flag & FLAG_TRANS_ANIM_FG)
         {
             /* Exiting App Screen: Scales down from 100% (256) to 12.5% (32) towards icon pivot & fades out */
             zoom_start = LV_IMG_ZOOM_NONE;
-            zoom_end = LV_IMG_ZOOM_NONE / 8; // 32
+            zoom_end = LV_IMG_ZOOM_NONE / 16; // 6.25%
             opa_v = 255 - opa_v;
         }
         else
@@ -298,18 +298,18 @@ static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint
     }
     else
     {
-        /* App Opening Animation (WatchOS Expansion) */
+        /* Opening: expand outward from the selected launcher icon. */
         if (flag & FLAG_TRANS_ANIM_FG)
         {
             /* Entering App Screen: Scales up from 12.5% (32) at icon pivot to 100% (256) full screen & fades in */
-            zoom_start = LV_IMG_ZOOM_NONE / 8; // 32
+            zoom_start = LV_IMG_ZOOM_NONE / 16; // 6.25%
             zoom_end = LV_IMG_ZOOM_NONE;
         }
         else
         {
             /* Exiting Background Main Menu: Scales up from 100% (256) to 200% (448) & fades out */
             zoom_start = LV_IMG_ZOOM_NONE;
-            zoom_end = (LV_IMG_ZOOM_NONE * 2); // 448
+            zoom_end = (LV_IMG_ZOOM_NONE * 3) / 2; // 150%
             opa_v = 255 - opa_v;
         }
     }
