@@ -5,6 +5,7 @@
 #include <rtdevice.h>
 #include "rtconfig.h"
 #include "lvsf.h"
+#include "lvsf_ft_reg.h"
 #include "lvsf_gesture.h"
 #include <lv_ext_resource_manager.h>
 #include <rtthread.h>
@@ -13,6 +14,12 @@
 #include "custom_trans_anim.h"
 
 LV_IMG_DECLARE(img_clock);
+static const lv_font_t *watchface_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Medium", size);
+    return font ? font : LV_FONT_DEFAULT;
+}
+
 #define APP_ID "Watchface"
 #define WF_BG 0x000000
 #define WF_PANEL 0x17191F
@@ -466,7 +473,7 @@ static void add_package_button(lv_obj_t *parent, uint8_t index, lv_coord_t y)
     lv_obj_t *name = lv_label_create(button);
     lv_label_set_text(name, packages[index].name);
     lv_obj_set_style_text_color(name, lv_color_hex(WF_TEXT), 0);
-    lv_obj_set_style_text_font(name, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(name, watchface_font(16), 0);
     lv_obj_align(name, LV_ALIGN_LEFT_MID, 12, 0);
 
     lv_obj_add_event_cb(button, package_button_cb, LV_EVENT_CLICKED,
@@ -508,13 +515,13 @@ static void show_selector(void)
     lv_obj_t *eyebrow = lv_label_create(selector);
     lv_label_set_text(eyebrow, "YOUR LIBRARY");
     lv_obj_set_style_text_color(eyebrow, lv_color_hex(WF_ACCENT), 0);
-    lv_obj_set_style_text_font(eyebrow, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(eyebrow, watchface_font(12), 0);
     lv_obj_align(eyebrow, LV_ALIGN_TOP_MID, 0, 26);
 
     lv_obj_t *heading = lv_label_create(selector);
     lv_label_set_text(heading, "Watch faces");
     lv_obj_set_style_text_color(heading, lv_color_hex(WF_TEXT), 0);
-    lv_obj_set_style_text_font(heading, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(heading, watchface_font(20), 0);
     lv_obj_align(heading, LV_ALIGN_TOP_MID, 0, 48);
 
     lv_obj_t *list = lv_obj_create(selector);
@@ -555,25 +562,25 @@ static void build_fallback_face(void)
     weekday_label = lv_label_create(root);
     lv_label_set_text(weekday_label, "MONDAY");
     lv_obj_set_style_text_color(weekday_label, lv_color_hex(WF_ACCENT), 0);
-    lv_obj_set_style_text_font(weekday_label, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(weekday_label, watchface_font(12), 0);
     lv_obj_align(weekday_label, LV_ALIGN_TOP_MID, 0, 74);
 
     fallback_time_label = lv_label_create(root);
     lv_label_set_text(fallback_time_label, "--:--");
     lv_obj_set_style_text_color(fallback_time_label, lv_color_hex(WF_TEXT), 0);
-    lv_obj_set_style_text_font(fallback_time_label, &lv_font_montserrat_36, 0);
+    lv_obj_set_style_text_font(fallback_time_label, watchface_font(36), 0);
     lv_obj_align(fallback_time_label, LV_ALIGN_CENTER, 0, -8);
 
     date_label = lv_label_create(root);
     lv_label_set_text(date_label, "JAN 01");
     lv_obj_set_style_text_color(date_label, lv_color_hex(WF_MUTED), 0);
-    lv_obj_set_style_text_font(date_label, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(date_label, watchface_font(16), 0);
     lv_obj_align(date_label, LV_ALIGN_CENTER, 0, 36);
 
     lv_obj_t *hint = lv_label_create(root);
     lv_label_set_text(hint, "HOLD TO CHANGE");
     lv_obj_set_style_text_color(hint, lv_color_hex(0x555963), 0);
-    lv_obj_set_style_text_font(hint, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(hint, watchface_font(12), 0);
     lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -18);
 }
 
@@ -600,7 +607,7 @@ static void watchface_ui_init(lv_obj_t *parent)
 
     battery_label = lv_label_create(root);
     lv_obj_set_style_text_color(battery_label, lv_color_hex(WF_MUTED), 0);
-    lv_obj_set_style_text_font(battery_label, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_font(battery_label, watchface_font(12), 0);
     lv_obj_align(battery_label, LV_ALIGN_TOP_RIGHT, -20, 18);
     update_battery_cb(NULL);
 }
