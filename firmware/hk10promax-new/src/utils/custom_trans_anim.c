@@ -3,348 +3,100 @@
  *********************/
 #include <rtthread.h>
 #include <rtdevice.h>
+#include <stdint.h>
 #include "littlevgl2rtt.h"
 #include "lvgl.h"
 #include "gui_app_fwk.h"
 #include "custom_trans_anim.h"
 
-
 #ifdef APP_TRANS_ANIMATION_SCALE
-static void enter_or_exit_anim0(gui_anim_obj_t img, void *user_data, uint32_t flag, gui_anim_value_t process)
+
+/*
+ * SiFli SDK 2.5.x uses the lv_baseanim/switchanim API. The older
+ * gui_app_trans_anim_t.cfg.cust API is not present in this SDK.
+ */
+#define PLUM_SWITCH_ANIM_ID 0x100u
+#define PLUM_ZOOM_MIN       (LV_IMG_ZOOM_NONE / 16)
+
+static lv_point_t g_anim_pivot = {
+    LV_HOR_RES_MAX / 2,
+    LV_VER_RES_MAX / 2
+};
+
+static int32_t plum_ease_out(int32_t t)
 {
-#if  LV_USE_IMG
-    if (!lv_obj_check_type(img, &lv_img_class)) return;
-#endif
-
-    int16_t angle;
-    lv_opa_t opa_v = 255 - (255 * process / MANUAL_TRAN_ANIM_MAX_PROCESS);
-
-    if (0 == (flag & FLAG_TRANS_ANIM_REVERSE))
-    {
-        //Counter clock wise [3600 ~ 3000]
-        angle = 3600 - (600 * process / MANUAL_TRAN_ANIM_MAX_PROCESS);
-    }
-    else
-    {
-        //Clock wise [3600 ~ 3660]
-        angle = 3600 + (600 * process / MANUAL_TRAN_ANIM_MAX_PROCESS);
-    }
-
-    if ((0 == (flag & (FLAG_TRANS_ANIM_FG | FLAG_TRANS_ANIM_REVERSE)))
-            || ((FLAG_TRANS_ANIM_FG | FLAG_TRANS_ANIM_REVERSE) == (flag & (FLAG_TRANS_ANIM_FG | FLAG_TRANS_ANIM_REVERSE))))
-    {
-        ; //Current visble screen on framebuffer
-    }
-    else
-    {
-        opa_v = 255 - opa_v;
-        //Target screen
-        if (flag & FLAG_TRANS_ANIM_REVERSE)
-            angle -= 600; //At left of current screen
-        else
-            angle += 600; //At right of current screen
-    }
-
-    lv_img_set_angle(img, angle);
-    lv_img_set_pivot(img, lv_obj_get_width(img) >> 1,
-                     lv_obj_get_width(img) + lv_obj_get_height(img) - 1);
-
-    lv_obj_set_style_img_opa(img, opa_v, LV_PART_MAIN);
-
-
-    //rt_kprintf("enter_anim obj %x, flag=%d, process=%d \n", img, flag, process);
+    int32_t q = 1024 - t;
+    int32_t q2 = (q * q) / 1024;
+    int32_t q3 = (q2 * q) / 1024;
+    return 1024 - q3;
 }
 
-static void enter_anim1(gui_anim_obj_t img, void *user_data, uint32_t flag, gui_anim_value_t process)
+static int32_t plum_ease_in(int32_t t)
 {
-#if  LV_USE_IMG
-    if (!lv_obj_check_type(img, &lv_img_class)) return;
-#endif
-
-    if (flag & FLAG_TRANS_ANIM_FG)
-    {
-        int16_t angle  = 900 * (MANUAL_TRAN_ANIM_MAX_PROCESS - process) / MANUAL_TRAN_ANIM_MAX_PROCESS;
-        lv_opa_t opa_v = 255 * process / MANUAL_TRAN_ANIM_MAX_PROCESS;
-
-        if (flag & FLAG_TRANS_ANIM_REVERSE)
-        {
-            angle = 900 - angle;
-            opa_v = 255 - opa_v;
-        }
-
-        //lv_img_set_angle(img, angle);
-        //lv_img_set_pivot(img, lv_obj_get_width(img) - 1, lv_obj_get_height(img) - 1);
-
-        lv_obj_set_style_img_opa(img, opa_v, LV_PART_MAIN);
-    }
-
-
-    //rt_kprintf("enter_anim obj %x, flag=%d, process=%d \n", img, flag, process);
+    int32_t t2 = (t * t) / 1024;
+    return (t2 * t) / 1024;
 }
 
-static void exit_anim1(gui_anim_obj_t img, void *user_data, uint32_t flag, gui_anim_value_t process)
+static void plum_zoom_anim_progress(lv_baseanim_t *baseanim,
+                                    lv_obj_t *anim_obj,
+                                    int32_t progress)
 {
-#if  LV_USE_IMG
-    if (!lv_obj_check_type(img, &lv_img_class)) return;
-#endif
+    if (!baseanim || !anim_obj)
+        return;
 
-    if (flag & FLAG_TRANS_ANIM_FG)
-    {
-        int16_t angle  = 900 * (MANUAL_TRAN_ANIM_MAX_PROCESS - process) / MANUAL_TRAN_ANIM_MAX_PROCESS;
-        lv_opa_t opa_v = 255 * process / MANUAL_TRAN_ANIM_MAX_PROCESS;
+    if (progress < 0) progress = 0;
+    if (progress > LV_SWITCHANIM_PROGRESS_MAX)
+        progress = LV_SWITCHANIM_PROGRESS_MAX;
 
-        if (flag & FLAG_TRANS_ANIM_REVERSE)
-        {
-            angle = 900 - angle;
-            opa_v = 255 - opa_v;
-        }
-
-        //lv_img_set_angle(img, angle);
-        //lv_img_set_pivot(img, lv_obj_get_width(img) - 1, lv_obj_get_height(img) - 1);
-
-        lv_obj_set_style_img_opa(img, opa_v, LV_PART_MAIN);
-    }
-
-    //rt_kprintf("exit_anim obj %x, flag=%d, process=%d \n", img, flag, process);
-}
-
-#if (1 == LV_USE_GPU)&&defined(LV_USE_GPU)
-static void draw_img_anim2(lv_event_t *e)
-{
-
-    extern void img_rotate_opa_frac2(lv_img_dsc_t *dest, lv_img_dsc_t *src, int16_t angle, uint32_t pitch_x, uint32_t pitch_y,
-                                     const lv_area_t *src_coords, const lv_area_t *dst_coords,
-                                     const lv_area_t *output_coords, lv_point_t *pivot, lv_opa_t opa, lv_color_t ax_color,
-                                     uint16_t src_off_x_frac, uint16_t src_off_y_frac, uint8_t use_dest_as_bg,
-                                     lv_img_cf_t mask_cf, const lv_opa_t *mask_map, const lv_area_t *mask_coords);
-
-    lv_obj_t *obj = lv_event_get_target(e);
-    lv_event_code_t code = lv_event_get_code(e);
-    lv_img_t *img = (lv_img_t *)obj;
-
-    if (code == LV_EVENT_DRAW_POST)
-    {
-        e->stop_processing  = 1;
-    }
-    else if (code == LV_EVENT_DRAW_MAIN)
-    {
-        lv_coord_t tw = lv_obj_get_style_transform_width(obj, LV_PART_MAIN);
-
-#ifndef DISABLE_LVGL_V8
-        lv_draw_ctx_t *draw_ctx = lv_event_get_draw_ctx(e);
-        const lv_area_t *buf_area = draw_ctx->buf_area;
-        const lv_area_t *clip_area = draw_ctx->clip_area;
-        void *p_fb = draw_ctx->buf;
-#else
-        lv_layer_t *layer = lv_event_get_layer(e);
-        const lv_area_t *buf_area = &layer->buf_area;
-        const lv_area_t *clip_area = &layer->_clip_area;
-        void *p_fb = layer->buf;
-#endif /* DISABLE_LVGL_V8 */
-
-
-        lv_img_dsc_t *p_src_img = (lv_img_dsc_t *)img->src;
-
-
-
-        lv_img_dsc_t dest;
-        dest.data = p_fb;
-        dest.header.w = lv_area_get_width(buf_area);
-        dest.header.h = lv_area_get_height(buf_area);
-        dest.data_size = dest.header.w * dest.header.h * sizeof(lv_color_t);
-        dest.header.cf = LV_IMG_CF_TRUE_COLOR;
-        dest.header.always_zero = 0;
-
-
-        //To epic scale
-        uint32_t pitch_x = p_src_img->header.w * EPIC_INPUT_SCALE_NONE / (uint32_t)tw;
-
-#ifdef SF32LB55X
-        if (pitch_x < (EPIC_INPUT_SCALE_NONE * 8))
-#endif /* SF32LB55X */
-        {
-            lv_area_t tmp_src_area;
-            lv_area_copy(&tmp_src_area, &obj->coords);
-
-            lv_point_t tmp_pivot   = {LV_HOR_RES_MAX >> 1, 0};
-            //LOG_I("draw_img_anim2: %x w=%d, hidden=%d,buf[%d~%d]", obj, tw, lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN),
-            //                                draw_ctx->buf_area->y1, draw_ctx->buf_area->y2);
-
-            img_rotate_opa_frac2(&dest, p_src_img, 0, pitch_x, EPIC_INPUT_SCALE_NONE,
-                                 &tmp_src_area, buf_area,
-                                 clip_area, &tmp_pivot, LV_OPA_COVER, LV_COLOR_CYAN,
-                                 0, 0, 1,
-                                 0, NULL, NULL);
-        }
-        e->stop_processing  = 1;
-
-    }
-
-}
-
-static void enter_or_exit_anim2(gui_anim_obj_t img, void *user_data, uint32_t flag, gui_anim_value_t process)
-{
-#if  LV_USE_IMG
-    if (!lv_obj_check_type(img, &lv_img_class)) return;
-#endif
-
-    lv_coord_t width;
-    bool visible;
-
-    if (process <= (MANUAL_TRAN_ANIM_MAX_PROCESS >> 1))
-    {
-        width = (LV_HOR_RES_MAX) * ((MANUAL_TRAN_ANIM_MAX_PROCESS >> 1) - process) / (MANUAL_TRAN_ANIM_MAX_PROCESS >> 1);
-        visible = 1;
-    }
-    else
-    {
-        width = (LV_HOR_RES_MAX) * (process - (MANUAL_TRAN_ANIM_MAX_PROCESS >> 1)) / (MANUAL_TRAN_ANIM_MAX_PROCESS >> 1);
-        visible = 0;
-    }
-
-    if (FLAG_TRANS_ANIM_FG == (flag & (FLAG_TRANS_ANIM_FG | FLAG_TRANS_ANIM_REVERSE)))
-    {
-        //FG screen of entering animation
-        visible = !visible;
-    }
-    else if (FLAG_TRANS_ANIM_REVERSE == (flag & (FLAG_TRANS_ANIM_FG | FLAG_TRANS_ANIM_REVERSE)))
-    {
-        //BG screen of exiting animation(go-back animation)
-        visible = !visible;
-    }
-
-    if (visible)
-        lv_obj_clear_flag(img, LV_OBJ_FLAG_HIDDEN);
-    else
-        lv_obj_add_flag(img, LV_OBJ_FLAG_HIDDEN);
-
-    lv_obj_set_style_transform_width(img, width, LV_PART_MAIN);
-
-    lv_obj_remove_event_cb(img, draw_img_anim2);
-    lv_obj_remove_event_cb(img, draw_img_anim2);
-    lv_obj_add_event_cb(img, draw_img_anim2, LV_EVENT_DRAW_MAIN | LV_EVENT_PREPROCESS, 0);
-    lv_obj_add_event_cb(img, draw_img_anim2, LV_EVENT_DRAW_POST | LV_EVENT_PREPROCESS, 0);
-
-    //rt_kprintf("exit_anim obj %x, w=%d, v=%d \n", img, width, visible);
-}
-#endif /* 1 == LV_USE_GPU */
-
-static lv_point_t g_anim_pivot = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
-static bool g_has_anim_pivot = false;
-
-static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint32_t flag, gui_anim_value_t process)
-{
-#if  LV_USE_IMG
-    if (!lv_obj_check_type(img, &lv_img_class)) return;
-#endif
-    lv_point_t *pivot = user_data;
-    if (!pivot && g_has_anim_pivot)
-    {
+    lv_baseanim_para_t *para = lv_baseanim_get_para(baseanim);
+    lv_point_t *pivot = para ? (lv_point_t *)para->user_data : NULL;
+    if (!pivot)
         pivot = &g_anim_pivot;
-    }
+
+    lv_coord_t width = lv_obj_get_width(anim_obj);
+    lv_coord_t height = lv_obj_get_height(anim_obj);
+    if (width <= 0 || height <= 0)
+        return;
+
+    lv_coord_t pivot_x = pivot->x;
+    lv_coord_t pivot_y = pivot->y;
+    if (pivot_x < 0) pivot_x = 0;
+    if (pivot_y < 0) pivot_y = 0;
+    if (pivot_x >= width) pivot_x = width - 1;
+    if (pivot_y >= height) pivot_y = height - 1;
+
+    lv_img_set_pivot(anim_obj, pivot_x, pivot_y);
+
+    bool entering = (lv_baseanim_get_type(baseanim) == LV_BASEANIM_ENTER_TYPE);
+    int32_t eased = entering ? plum_ease_out(progress) : plum_ease_in(progress);
 
     int32_t zoom;
-    int32_t zoom_start, zoom_end;
-    int32_t raw_process = process;
-    int32_t eased_process;
-
-    if (raw_process < 0) raw_process = 0;
-    if (raw_process > MANUAL_TRAN_ANIM_MAX_PROCESS)
-        raw_process = MANUAL_TRAN_ANIM_MAX_PROCESS;
-
-    /*
-     * Slightly soften the launch without making it sluggish. A 90/10 blend
-     * of cubic ease-out and smoothstep preserves the quick response while
-     * easing more gently into the final scale. Fixed-point math is watch-safe.
-     */
-    int32_t t = (raw_process * 1024) / MANUAL_TRAN_ANIM_MAX_PROCESS;
-    int32_t ease_t = (flag & FLAG_TRANS_ANIM_REVERSE) ? (1024 - t) : t;
-    int32_t q = 1024 - ease_t;
-    int64_t q2 = ((int64_t)q * q) / 1024;
-    int64_t q3 = (q2 * q) / 1024;
-    int32_t ease_out = (int32_t)(1024 - q3);
-    int32_t smooth = (int32_t)(((int64_t)ease_t * ease_t *
-                                (3072 - 2 * ease_t)) / (1024 * 1024));
-    int32_t eased = (9 * ease_out + smooth) / 10;
-    int32_t overshoot = (int32_t)(((int64_t)128 * ease_t * q2) /
-                                  (1024 * 1024));
-    eased += overshoot;
-    if (eased > 1024) eased = 1024;
-    if (flag & FLAG_TRANS_ANIM_REVERSE)
-        eased = 1024 - eased;
-    eased_process = (eased * MANUAL_TRAN_ANIM_MAX_PROCESS) / 1024;
-
-    int32_t opacity = 255 * eased_process / MANUAL_TRAN_ANIM_MAX_PROCESS;
-    if (opacity < 0) opacity = 0;
-    if (opacity > 255) opacity = 255;
-    lv_opa_t opa_v = (lv_opa_t)opacity;
-
-    if (flag & FLAG_TRANS_ANIM_REVERSE)
+    int32_t opacity;
+    if (entering)
     {
-        /* Closing: contract the app back into its launcher icon. */
-        if (flag & FLAG_TRANS_ANIM_FG)
-        {
-            /* Exiting App Screen: Scales down from 100% (256) to 6.25% (16) towards icon pivot & fades out */
-            zoom_start = LV_IMG_ZOOM_NONE;
-            zoom_end = LV_IMG_ZOOM_NONE / 16; // 6.25%
-            opa_v = 255 - opa_v;
-        }
-        else
-        {
-            /* Entering Background Main Menu: Scales down from 150% (384) to 100% (256) & fades in */
-            zoom_start = (LV_IMG_ZOOM_NONE * 3) / 2; // 150%
-            zoom_end = LV_IMG_ZOOM_NONE;
-        }
+        zoom = PLUM_ZOOM_MIN +
+               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) / 1024;
+        opacity = (255 * eased) / 1024;
     }
     else
     {
-        /* Opening: expand outward from the selected launcher icon. */
-        if (flag & FLAG_TRANS_ANIM_FG)
-        {
-            /* Entering App Screen: Scales up from 6.25% (16) at icon pivot to 100% (256) full screen & fades in */
-            zoom_start = LV_IMG_ZOOM_NONE / 16; // 6.25%
-            zoom_end = LV_IMG_ZOOM_NONE;
-        }
-        else
-        {
-            /* Exiting Background Main Menu: Scales up from 100% (256) to 150% (384) & fades out */
-            zoom_start = LV_IMG_ZOOM_NONE;
-            zoom_end = (LV_IMG_ZOOM_NONE * 3) / 2; // 150%
-            opa_v = 255 - opa_v;
-        }
+        zoom = LV_IMG_ZOOM_NONE -
+               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) / 1024;
+        opacity = 255 - ((255 * eased) / 1024);
     }
 
-    zoom = zoom_start + (zoom_end - zoom_start) * eased_process / MANUAL_TRAN_ANIM_MAX_PROCESS;
-    if (zoom < 0) zoom = 0;
-
-    lv_img_set_zoom(img, (uint16_t)zoom);
-
-    if (pivot)
-    {
-        lv_coord_t pivot_x = pivot->x;
-        lv_coord_t pivot_y = pivot->y;
-        if (pivot_x < 0) pivot_x = 0;
-        if (pivot_y < 0) pivot_y = 0;
-        if (pivot_x >= lv_obj_get_width(img)) pivot_x = lv_obj_get_width(img) - 1;
-        if (pivot_y >= lv_obj_get_height(img)) pivot_y = lv_obj_get_height(img) - 1;
-        lv_img_set_pivot(img, pivot_x, pivot_y);
-    }
-    else
-    {
-        lv_img_set_pivot(img, lv_obj_get_width(img) >> 1, lv_obj_get_height(img) >> 1);
-    }
-
-    lv_obj_set_style_img_opa(img, opa_v, LV_PART_MAIN);
+    lv_img_set_zoom(anim_obj, (uint16_t)zoom);
+    lv_obj_set_style_img_opa(anim_obj, (lv_opa_t)opacity, LV_PART_MAIN);
+    lv_obj_invalidate(lv_scr_act());
 }
 
+BUILTIN_ANIMATION(plum_zoom_anim, PLUM_SWITCH_ANIM_ID,
+                  plum_zoom_anim_progress);
 
 void cust_trans_anim_config(CUST_ANIM_TYPE_E type, lv_point_t *pivot)
 {
-    /*
-     * The framework retains callback user_data. MainMenu passes a stack-local
-     * pivot, so copy it into static storage and never retain the caller pointer.
-     * NULL explicitly resets the pivot to screen centre.
-     */
+    (void)type;
+
     if (pivot)
         g_anim_pivot = *pivot;
     else
@@ -352,62 +104,20 @@ void cust_trans_anim_config(CUST_ANIM_TYPE_E type, lv_point_t *pivot)
         g_anim_pivot.x = LV_HOR_RES_MAX / 2;
         g_anim_pivot.y = LV_VER_RES_MAX / 2;
     }
-    g_has_anim_pivot = true;
 
-    gui_app_trans_anim_t enter_anim_cfg, exit_anim_cfg;
-
-    switch (type)
-    {
-    case CUST_ANIM_TYPE_0:
-        gui_app_trans_anim_init_cfg(&enter_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        gui_app_trans_anim_init_cfg(&exit_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        enter_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim0;
-        enter_anim_cfg.cfg.cust.user_data = NULL;
-
-        exit_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim0;
-        exit_anim_cfg.cfg.cust.user_data = NULL;
-        break;
-
-    case CUST_ANIM_TYPE_1:
-        gui_app_trans_anim_init_cfg(&enter_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        gui_app_trans_anim_init_cfg(&exit_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        enter_anim_cfg.cfg.cust.exe_cb = enter_anim1;
-        enter_anim_cfg.cfg.cust.user_data = NULL;
-
-        exit_anim_cfg.cfg.cust.exe_cb = exit_anim1;
-        exit_anim_cfg.cfg.cust.user_data = NULL;
-        break;
-
-#if (1 == LV_USE_GPU)&&defined(LV_USE_GPU)
-    case CUST_ANIM_TYPE_2:
-        gui_app_trans_anim_init_cfg(&enter_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        gui_app_trans_anim_init_cfg(&exit_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        enter_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim2;
-        enter_anim_cfg.cfg.cust.user_data = NULL;
-
-        exit_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim2;
-        exit_anim_cfg.cfg.cust.user_data = NULL;
-        break;
-#endif
-
-    case CUST_ANIM_TYPE_3:
-    default:
-        gui_app_trans_anim_init_cfg(&enter_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        gui_app_trans_anim_init_cfg(&exit_anim_cfg, GUI_APP_TRANS_ANIM_CUSTOM);
-        enter_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim_default;
-        enter_anim_cfg.cfg.cust.user_data = &g_anim_pivot;
-
-        exit_anim_cfg.cfg.cust.exe_cb = enter_or_exit_anim_default;
-        exit_anim_cfg.cfg.cust.user_data = &g_anim_pivot;
-        break;
-    }
-
-
-    gui_app_set_enter_trans_anim(&enter_anim_cfg);
-    gui_app_set_exit_trans_anim(&exit_anim_cfg);
+    gui_app_set_enter_anim_type(PLUM_SWITCH_ANIM_ID, 0, 0);
+    gui_app_set_exit_anim_type(PLUM_SWITCH_ANIM_ID, 0, 0);
+    gui_app_set_anim_user_data(&g_anim_pivot, &g_anim_pivot);
+    gui_app_set_anim_prior(LV_SWITCHANIM_PRIOR_HIGHEST,
+                           LV_SWITCHANIM_PRIOR_HIGHEST);
 }
+
 #else
+
 void cust_trans_anim_config(CUST_ANIM_TYPE_E type, lv_point_t *pivot)
 {
+    (void)type;
+    (void)pivot;
 }
+
 #endif /* APP_TRANS_ANIMATION_SCALE */
