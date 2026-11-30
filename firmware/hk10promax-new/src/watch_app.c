@@ -141,6 +141,8 @@ static void on_down_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
     {
+        lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
         /* Down button: go back from current app.
          * Use gui_app_run to switch to the other top-level app (watchface <-> main menu)
          * which properly sends a message to the app scheduler thread.
@@ -174,6 +176,8 @@ static void on_crown_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
     {
+        lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
         /* Crown button: toggle between watchface and main menu with animation.
          * This is the primary navigation button - crown = home/menu toggle. */
         if (gui_app_is_actived(WATCHFACE_APP_NAME))
