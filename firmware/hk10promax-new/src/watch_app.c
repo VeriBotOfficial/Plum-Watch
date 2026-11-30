@@ -54,6 +54,12 @@ static void boot_splash_delete(lv_anim_t *anim)
 /* Forward declaration for watchface cross-fade */
 extern void watchface_root_fade_in(void);
 
+static void boot_splash_crossfade_start(lv_anim_t *anim)
+{
+    (void)anim;
+    watchface_root_fade_in();
+}
+
 static void boot_splash_show(void)
 {
     lv_obj_t *splash = lv_obj_create(lv_layer_top());
@@ -96,12 +102,15 @@ static void boot_splash_show(void)
 
     /* Phase 2: Hold for random 4-7 seconds, then cross-fade */
     static lv_anim_t cross_fade_out;
-    static lv_anim_t cross_fade_in;
 
     /* Random delay: 4000-7000ms after boot */
     uint32_t hold_delay = 4000 + (rand() % 3001);
 
-    /* Fade out splash */
+    /*
+     * Start the watchface fade once, when the splash fade actually begins.
+     * An exec callback here previously spawned a new fade animation every
+     * frame, creating overlapping animations and unnecessary heap churn.
+     */
     lv_anim_init(&cross_fade_out);
     lv_anim_set_var(&cross_fade_out, splash);
     lv_anim_set_exec_cb(&cross_fade_out, boot_splash_set_opa);
@@ -109,18 +118,9 @@ static void boot_splash_show(void)
     lv_anim_set_delay(&cross_fade_out, hold_delay);
     lv_anim_set_time(&cross_fade_out, 500);
     lv_anim_set_path_cb(&cross_fade_out, lv_anim_path_ease_in);
-
-    /* Fade in watchface (cross-fade) - starts at same time as splash fade-out */
-    lv_anim_init(&cross_fade_in);
-    lv_anim_set_var(&cross_fade_in, NULL);  // We'll use a custom exec cb
-    lv_anim_set_exec_cb(&cross_fade_in, (lv_anim_exec_xcb_t)watchface_root_fade_in);
-    lv_anim_set_values(&cross_fade_in, 0, 1);  // Dummy values, not used
-    lv_anim_set_delay(&cross_fade_in, hold_delay);
-    lv_anim_set_time(&cross_fade_in, 500);
-    lv_anim_set_path_cb(&cross_fade_in, lv_anim_path_ease_out);
+    lv_anim_set_start_cb(&cross_fade_out, boot_splash_crossfade_start);
     lv_anim_set_ready_cb(&cross_fade_out, boot_splash_delete);
     lv_anim_start(&cross_fade_out);
-    lv_anim_start(&cross_fade_in);
 }
 #ifdef BSP_KEY1_ACTIVE_HIGH
     #define DOWN_BUTTON_ACTIVE_POL 1

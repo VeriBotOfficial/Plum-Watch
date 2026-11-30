@@ -571,7 +571,7 @@ void watchface_root_fade_in(void)
         lv_anim_t fade_in;
         lv_anim_init(&fade_in);
         lv_anim_set_var(&fade_in, root);
-        lv_anim_set_exec_cb(&fade_in, (lv_anim_exec_xcb_t)lv_obj_set_style_bg_opa);
+        lv_anim_set_exec_cb(&fade_in, face_opa_exec);
         lv_anim_set_values(&fade_in, LV_OPA_TRANSP, LV_OPA_COVER);
         lv_anim_set_time(&fade_in, 500);
         lv_anim_set_path_cb(&fade_in, lv_anim_path_ease_out);
