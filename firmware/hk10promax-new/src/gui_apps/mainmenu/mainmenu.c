@@ -618,7 +618,7 @@ static int32_t app_mainmenu_draw_icon(lv_obj_t *obj, float pi_x, float pi_y,
         float scale_y = h / (float)img_h;
         float scale = LV_MIN(scale_x, scale_y);
         if (scale < 0.0f) scale = 0.0f;
-        if (scale > 1.25f) scale = 1.25f;
+        if (scale > 1.0f) scale = 1.0f;
         zoom = (uint16_t)(scale * 256.0f);
 #ifndef DISABLE_LVGL_V8
         ((lv_img_t *)obj)->zoom = zoom;
@@ -1191,6 +1191,9 @@ static void on_resume(void)
 {
     /* MainMenu owns the honeycomb swipe surface, not app-back navigation. */
     lvsf_gesture_disable();
+    /* A resumed launcher is a fresh navigation origin. A later icon launch
+     * supplies its own live on-screen pivot in icon_event_callback(). */
+    cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
 }
 
 static void on_pause(void)
