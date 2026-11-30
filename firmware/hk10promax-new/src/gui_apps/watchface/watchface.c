@@ -461,7 +461,7 @@ static void package_button_cb(lv_event_t *event)
 static void add_package_button(lv_obj_t *parent, uint8_t index, lv_coord_t y)
 {
     lv_obj_t *button = lv_btn_create(parent);
-    lv_obj_set_size(button, LV_HOR_RES_MAX - 52, 48);
+    lv_obj_set_size(button, LV_PCT(100), 56);
     lv_obj_set_pos(button, 0, y);
     lv_obj_set_style_bg_color(button, lv_color_hex(WF_PANEL), 0);
     lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
