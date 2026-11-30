@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lvsf.h"
+#include "lvsf_ft_reg.h"
 #include <lv_ext_resource_manager.h>
 #include <rtthread.h>
 #include "gui_app_fwk.h"
@@ -19,6 +20,14 @@ static double num1 = 0;
 static double num2 = 0;
 static char op = 0;
 static bool new_num = true;
+
+static const lv_font_t *calc_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Black", size);
+    if (!font)
+        font = lvsf_get_font_by_name("SF_Pro_Display_Medium", size);
+    return font ? font : LV_FONT_DEFAULT;
+}
 
 static void update_display(const char *txt)
 {
@@ -188,7 +197,7 @@ static void calc_ui_init(lv_obj_t *parent)
     lv_obj_set_size(disp_label, LV_HOR_RES_MAX - 34, 58);
     lv_obj_align(disp_label, LV_ALIGN_TOP_MID, 0, 26);
     lv_obj_set_style_text_color(disp_label, lv_color_white(), 0);
-    lv_obj_set_style_text_font(disp_label, &lv_font_montserrat_36, 0);
+    lv_obj_set_style_text_font(disp_label, calc_font(36), 0);
     lv_obj_set_style_text_align(disp_label, LV_TEXT_ALIGN_RIGHT, 0);
     lv_label_set_long_mode(disp_label, LV_LABEL_LONG_DOT);
     lv_label_set_text(disp_label, "0");
@@ -222,7 +231,7 @@ static void calc_ui_init(lv_obj_t *parent)
         lv_obj_add_event_cb(btn,btn_click_cb,LV_EVENT_CLICKED,NULL);
         lv_obj_t *lbl=lv_label_create(btn);
         lv_label_set_text(lbl,key);
-        lv_obj_set_style_text_font(lbl,&lv_font_montserrat_20,0);
+        lv_obj_set_style_text_font(lbl, calc_font(20), 0);
         lv_obj_set_style_text_color(lbl,utility?lv_color_black():lv_color_white(),0);
         lv_obj_center(lbl);
     }

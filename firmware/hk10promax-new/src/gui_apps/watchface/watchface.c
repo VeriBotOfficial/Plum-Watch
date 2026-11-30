@@ -20,6 +20,12 @@ static const lv_font_t *watchface_font(uint16_t size)
     return font ? font : LV_FONT_DEFAULT;
 }
 
+static const lv_font_t *watchface_bold_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Black", size);
+    return font ? font : watchface_font(size);
+}
+
 #define APP_ID "Watchface"
 #define WF_BG 0x000000
 #define WF_PANEL 0x17191F
@@ -521,7 +527,7 @@ static void show_selector(void)
     lv_obj_t *heading = lv_label_create(selector);
     lv_label_set_text(heading, "Watch faces");
     lv_obj_set_style_text_color(heading, lv_color_hex(WF_TEXT), 0);
-    lv_obj_set_style_text_font(heading, watchface_font(20), 0);
+    lv_obj_set_style_text_font(heading, watchface_bold_font(20), 0);
     lv_obj_align(heading, LV_ALIGN_TOP_MID, 0, 48);
 
     lv_obj_t *list = lv_obj_create(selector);
@@ -568,7 +574,7 @@ static void build_fallback_face(void)
     fallback_time_label = lv_label_create(root);
     lv_label_set_text(fallback_time_label, "--:--");
     lv_obj_set_style_text_color(fallback_time_label, lv_color_hex(WF_TEXT), 0);
-    lv_obj_set_style_text_font(fallback_time_label, watchface_font(36), 0);
+    lv_obj_set_style_text_font(fallback_time_label, watchface_bold_font(36), 0);
     lv_obj_align(fallback_time_label, LV_ALIGN_CENTER, 0, -8);
 
     date_label = lv_label_create(root);
@@ -607,7 +613,7 @@ static void watchface_ui_init(lv_obj_t *parent)
 
     battery_label = lv_label_create(root);
     lv_obj_set_style_text_color(battery_label, lv_color_hex(WF_MUTED), 0);
-    lv_obj_set_style_text_font(battery_label, watchface_font(12), 0);
+    lv_obj_set_style_text_font(battery_label, watchface_bold_font(14), 0);
     lv_obj_align(battery_label, LV_ALIGN_TOP_RIGHT, -20, 18);
     update_battery_cb(NULL);
 }
@@ -642,6 +648,17 @@ static void on_start(void)
     battery_timer = lv_timer_create(update_battery_cb, 60000, NULL);
 }
 
+static void on_resume(void)
+{
+    /* The watchface is a top-level surface; app-back swipes stay disabled. */
+    lvsf_gesture_disable();
+}
+
+static void on_pause(void)
+{
+    lvsf_gesture_enable();
+}
+
 static void on_stop(void)
 {
     lvsf_gesture_enable();
@@ -673,6 +690,12 @@ static void msg_handler(gui_app_msg_type_t msg, void *param)
     {
     case GUI_APP_MSG_ONSTART:
         on_start();
+        break;
+    case GUI_APP_MSG_ONRESUME:
+        on_resume();
+        break;
+    case GUI_APP_MSG_ONPAUSE:
+        on_pause();
         break;
     case GUI_APP_MSG_ONSTOP:
         on_stop();

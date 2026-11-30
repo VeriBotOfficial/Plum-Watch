@@ -23,6 +23,12 @@ static const lv_font_t *heartrate_font(uint16_t size)
     return font ? font : LV_FONT_DEFAULT;
 }
 
+static const lv_font_t *heartrate_bold_font(uint16_t size)
+{
+    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Black", size);
+    return font ? font : heartrate_font(size);
+}
+
 #define APP_ID "HeartRate"
 #define HR_BG 0x09090B
 #define HR_CARD 0x1B1D22
@@ -236,25 +242,25 @@ static void heartrate_ui_init(lv_obj_t *parent)
     bpm_label = lv_label_create(root);
     lv_label_set_text(bpm_label, "--");
     lv_obj_set_style_text_color(bpm_label, lv_color_white(), 0);
-    lv_obj_set_style_text_font(bpm_label, heartrate_font(36), 0);
+    lv_obj_set_style_text_font(bpm_label, heartrate_bold_font(36), 0);
     lv_obj_align(bpm_label, LV_ALIGN_BOTTOM_LEFT, 22, -62);
 
     lv_obj_t *unit = lv_label_create(root);
     lv_label_set_text(unit, "BPM");
     lv_obj_set_style_text_color(unit, lv_color_hex(0xFF503D), 0);
-    lv_obj_set_style_text_font(unit, heartrate_font(16), 0);
+    lv_obj_set_style_text_font(unit, heartrate_bold_font(16), 0);
     lv_obj_align(unit, LV_ALIGN_BOTTOM_LEFT, 92, -70);
 
     status_label = lv_label_create(root);
     lv_label_set_text(status_label, hr_device ? "Ready" : "Sensor unavailable");
     lv_obj_set_style_text_color(status_label, lv_color_hex(HR_MUTED), 0);
-    lv_obj_set_style_text_font(status_label, heartrate_font(12), 0);
+    lv_obj_set_style_text_font(status_label, heartrate_font(14), 0);
     lv_obj_align(status_label, LV_ALIGN_BOTTOM_LEFT, 22, -35);
 
     average_label = lv_label_create(root);
     lv_label_set_text(average_label, "Average  --");
     lv_obj_set_style_text_color(average_label, lv_color_hex(HR_MUTED), 0);
-    lv_obj_set_style_text_font(average_label, heartrate_font(12), 0);
+    lv_obj_set_style_text_font(average_label, heartrate_font(14), 0);
     lv_obj_align(average_label, LV_ALIGN_BOTTOM_LEFT, 22, -14);
     range_label = NULL;
 

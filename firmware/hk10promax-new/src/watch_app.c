@@ -24,6 +24,7 @@ LV_IMG_DECLARE(plum_logo_white);
 
 static struct rt_thread watch_thread;
 static rt_device_t lcd_device;
+static volatile rt_uint32_t pending_home_navigation;
 
 ALIGN(RT_ALIGN_SIZE)
 static uint8_t watch_thread_stack[APP_WATCH_GUI_TASK_STACK_SIZE];
@@ -137,62 +138,71 @@ static void boot_splash_show(void)
 #define BSP_KEY3_PIN 25
 #define LEFT_BUTTON_ACTIVE_POL 1
 
+/* Button service callbacks may run outside the LVGL thread. Queue only. */
+static void queue_home_navigation(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    pending_home_navigation = 1;
+    rt_hw_interrupt_enable(level);
+}
+
 static void on_down_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
-    {
-        lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
-        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
-        /* Down button: go back from current app.
-         * Use gui_app_run to switch to the other top-level app (watchface <-> main menu)
-         * which properly sends a message to the app scheduler thread.
-         * This avoids the CHECK_CUR_RTOS_TASK() assertion in gui_app_goback(). */
-        if (gui_app_is_actived(WATCHFACE_APP_NAME))
-        {
-            gui_app_run(MENU_APP_NAME);
-        }
-        else if (gui_app_is_actived(MENU_APP_NAME))
-        {
-            gui_app_run(WATCHFACE_APP_NAME);
-        }
-        else
-        {
-            /* In a sub-app: go back to watchface (home) as a safe fallback.
-             * We can't call gui_app_goback() directly from button context (wrong thread). */
-            gui_app_run(WATCHFACE_APP_NAME);
-        }
-    }
+        queue_home_navigation();
 }
 
 static void on_left_btn_callback(button_action_t event)
 {
-    if (event == BUTTON_PRESSED)
-    {
-        rt_kprintf("Button Left pressed");
-    }
+    (void)event;
 }
 
 static void on_crown_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
+        queue_home_navigation();
+}
+
+static void process_home_navigation(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    rt_uint32_t pending = pending_home_navigation;
+    pending_home_navigation = 0;
+    rt_hw_interrupt_enable(level);
+
+    if (!pending)
+        return;
+
+    lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
+    cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
+
+    if (gui_app_is_actived(WATCHFACE_APP_NAME))
+        gui_app_run(MENU_APP_NAME);
+    else
+        gui_app_run(WATCHFACE_APP_NAME);
+}
+
+static void watch_font_prepare(void)
+{
+    static const uint16_t medium_sizes[] = {12, 14, 16, 20, 28, 36, 72};
+    static const uint16_t black_sizes[] = {14, 16, 20, 36, 72};
+
+    for (uint32_t i = 0; i < sizeof(medium_sizes) / sizeof(medium_sizes[0]); ++i)
     {
-        lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
-        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
-        /* Crown button: toggle between watchface and main menu with animation.
-         * This is the primary navigation button - crown = home/menu toggle. */
-        if (gui_app_is_actived(WATCHFACE_APP_NAME))
-        {
-            gui_app_run(MENU_APP_NAME);
-        }
-        else if (gui_app_is_actived(MENU_APP_NAME))
-        {
-            gui_app_run(WATCHFACE_APP_NAME);
-        }
-        else
-        {
-            /* In a sub-app: go back to watchface (home). */
-            gui_app_run(WATCHFACE_APP_NAME);
-        }
+        lv_font_t *medium = (lv_font_t *)lvsf_get_font_by_name(
+            "SF_Pro_Display_Medium", medium_sizes[i]);
+        if (medium)
+            medium->fallback = &lv_font_montserrat_16;
+    }
+
+    for (uint32_t i = 0; i < sizeof(black_sizes) / sizeof(black_sizes[0]); ++i)
+    {
+        lv_font_t *medium = (lv_font_t *)lvsf_get_font_by_name(
+            "SF_Pro_Display_Medium", black_sizes[i]);
+        lv_font_t *black = (lv_font_t *)lvsf_get_font_by_name(
+            "SF_Pro_Display_Black", black_sizes[i]);
+        if (black)
+            black->fallback = medium ? medium : &lv_font_montserrat_16;
     }
 }
 
@@ -206,8 +216,9 @@ static void app_watch_entry()
 
     lv_ex_data_pool_init();
     resource_init();
-    /* Load the bundled SF Pro font before creating any LVGL labels. */
+    /* Load the bundled SF Pro faces before creating any LVGL labels. */
     lv_freetype_open_font(true);
+    watch_font_prepare();
 
     int down_btn_id = perf_button_register(BSP_KEY1_PIN, DOWN_BUTTON_ACTIVE_POL);
     perf_button_add_trigger(down_btn_id, on_down_btn_callback);
@@ -238,6 +249,7 @@ static void app_watch_entry()
 
     while (1)
     {
+        process_home_navigation();
         ms_delay = lv_timer_handler();
 
         if (ms_delay > 0)

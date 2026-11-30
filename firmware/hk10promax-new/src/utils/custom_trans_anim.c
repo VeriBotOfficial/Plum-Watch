@@ -1,9 +1,12 @@
-/*********************
- *      INCLUDES
- *********************/
+/*
+ * Plum WatchOS-style app transition.
+ * The outgoing and incoming page screenshots share the selected launcher
+ * icon's pivot, so the app contracts back into the icon that opened it.
+ */
+#include <stdint.h>
+#include <stdbool.h>
 #include <rtthread.h>
 #include <rtdevice.h>
-#include <stdint.h>
 #include "littlevgl2rtt.h"
 #include "lvgl.h"
 #include "gui_app_fwk.h"
@@ -11,12 +14,10 @@
 
 #ifdef APP_TRANS_ANIMATION_SCALE
 
-/*
- * SiFli SDK 2.5.x uses the lv_baseanim/switchanim API. The older
- * gui_app_trans_anim_t.cfg.cust API is not present in this SDK.
- */
-#define PLUM_SWITCH_ANIM_ID 0x100u
-#define PLUM_ZOOM_MIN       (LV_IMG_ZOOM_NONE / 16)
+/* SiFli reserves 0xEF for customer-defined switch animations. */
+#define PLUM_SWITCH_ANIM_ID 0xEFu
+#define PLUM_ZOOM_MIN       ((LV_IMG_ZOOM_NONE * 22) / 100)
+#define PLUM_PROGRESS_MAX   1024
 
 static lv_point_t g_anim_pivot = {
     LV_HOR_RES_MAX / 2,
@@ -25,16 +26,22 @@ static lv_point_t g_anim_pivot = {
 
 static int32_t plum_ease_out(int32_t t)
 {
-    int32_t q = 1024 - t;
-    int32_t q2 = (q * q) / 1024;
-    int32_t q3 = (q2 * q) / 1024;
-    return 1024 - q3;
+    /* A restrained ease-out-back gives the opening a small, controlled settle. */
+    int64_t q = PLUM_PROGRESS_MAX - t;
+    int64_t q2 = (q * q) / PLUM_PROGRESS_MAX;
+    int64_t q3 = (q2 * q) / PLUM_PROGRESS_MAX;
+    int32_t value = PLUM_PROGRESS_MAX -
+                    (int32_t)((18 * q3) / 10) +
+                    (int32_t)((8 * q2) / 10);
+    if (value < 0) value = 0;
+    if (value > 1050) value = 1050;
+    return value;
 }
 
 static int32_t plum_ease_in(int32_t t)
 {
-    int32_t t2 = (t * t) / 1024;
-    return (t2 * t) / 1024;
+    int64_t t2 = ((int64_t)t * t) / PLUM_PROGRESS_MAX;
+    return (int32_t)((t2 * t) / PLUM_PROGRESS_MAX);
 }
 
 static void plum_zoom_anim_progress(lv_baseanim_t *baseanim,
@@ -48,45 +55,50 @@ static void plum_zoom_anim_progress(lv_baseanim_t *baseanim,
     if (progress > LV_SWITCHANIM_PROGRESS_MAX)
         progress = LV_SWITCHANIM_PROGRESS_MAX;
 
-    lv_baseanim_para_t *para = lv_baseanim_get_para(baseanim);
-    lv_point_t *pivot = para ? (lv_point_t *)para->user_data : NULL;
-    if (!pivot)
-        pivot = &g_anim_pivot;
+    int32_t t = (progress * PLUM_PROGRESS_MAX) /
+                LV_SWITCHANIM_PROGRESS_MAX;
+    bool entering = (lv_baseanim_get_type(baseanim) == LV_BASEANIM_ENTER_TYPE);
+    int32_t eased = entering ? plum_ease_out(t) : plum_ease_in(t);
 
+    /* Convert the absolute launcher coordinate into screenshot-local space. */
+    lv_area_t anim_area;
+    lv_obj_get_coords(anim_obj, &anim_area);
     lv_coord_t width = lv_obj_get_width(anim_obj);
     lv_coord_t height = lv_obj_get_height(anim_obj);
     if (width <= 0 || height <= 0)
         return;
 
-    lv_coord_t pivot_x = pivot->x;
-    lv_coord_t pivot_y = pivot->y;
+    lv_coord_t pivot_x = g_anim_pivot.x - anim_area.x1;
+    lv_coord_t pivot_y = g_anim_pivot.y - anim_area.y1;
     if (pivot_x < 0) pivot_x = 0;
     if (pivot_y < 0) pivot_y = 0;
     if (pivot_x >= width) pivot_x = width - 1;
     if (pivot_y >= height) pivot_y = height - 1;
-
     lv_img_set_pivot(anim_obj, pivot_x, pivot_y);
-
-    bool entering = (lv_baseanim_get_type(baseanim) == LV_BASEANIM_ENTER_TYPE);
-    int32_t eased = entering ? plum_ease_out(progress) : plum_ease_in(progress);
 
     int32_t zoom;
     int32_t opacity;
     if (entering)
     {
         zoom = PLUM_ZOOM_MIN +
-               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) / 1024;
-        opacity = (255 * eased) / 1024;
+               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) /
+                   PLUM_PROGRESS_MAX;
+        opacity = (255 * eased) / PLUM_PROGRESS_MAX;
     }
     else
     {
         zoom = LV_IMG_ZOOM_NONE -
-               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) / 1024;
-        opacity = 255 - ((255 * eased) / 1024);
+               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) /
+                   PLUM_PROGRESS_MAX;
+        opacity = 255 - (255 * eased) / PLUM_PROGRESS_MAX;
     }
 
+    if (zoom < 1) zoom = 1;
+    if (opacity < 0) opacity = 0;
+    if (opacity > 255) opacity = 255;
     lv_img_set_zoom(anim_obj, (uint16_t)zoom);
     lv_obj_set_style_img_opa(anim_obj, (lv_opa_t)opacity, LV_PART_MAIN);
+    lv_obj_invalidate(anim_obj);
     lv_obj_invalidate(lv_scr_act());
 }
 
@@ -96,7 +108,6 @@ BUILTIN_ANIMATION(plum_zoom_anim, PLUM_SWITCH_ANIM_ID,
 void cust_trans_anim_config(CUST_ANIM_TYPE_E type, lv_point_t *pivot)
 {
     (void)type;
-
     if (pivot)
         g_anim_pivot = *pivot;
     else

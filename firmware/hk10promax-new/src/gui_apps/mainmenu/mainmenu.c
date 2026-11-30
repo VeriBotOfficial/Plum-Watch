@@ -454,6 +454,10 @@ static lv_obj_t *add_app_icon(lv_obj_t *parent, const char *cmd,
     }
 
     icon = lv_img_create(parent);
+    /* WatchOS honeycomb icons are circular; clip the source image itself so
+     * square source corners never bleed outside the icon's visual bounds. */
+    lv_obj_set_style_radius(icon, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_clip_corner(icon, true, LV_PART_MAIN);
 
     s_len = strlen(cmd) + 1;
     cmd_str = lv_mem_alloc(s_len);
@@ -699,16 +703,18 @@ static void icon_event_callback(lv_event_t *e)
     else if ((LV_EVENT_PRESSED == event) &&
              (!app_mainmenu_ctx.scroll_actived))
     {
-        /* A restrained press-in gives the icon a tactile response. */
+        /* A restrained scale-up gives the selected icon a tactile response. */
         uint16_t zoom = lv_img_get_zoom(obj);
         if (zoom > 0)
-            lv_img_set_zoom(obj, (uint16_t)(((uint32_t)zoom * 238) / 256));
+            lv_img_set_zoom(obj, (uint16_t)(((uint32_t)zoom * 276) / 256));
     }
-    else if (((LV_EVENT_RELEASED == event) ||
-              (LV_EVENT_PRESS_LOST == event)) &&
+    else if ((LV_EVENT_PRESS_LOST == event) &&
              (!app_mainmenu_ctx.scroll_actived))
     {
-        /* Restore the honeycomb's computed geometry before launching. */
+        app_mainmenu_icons_transform(true);
+    }
+    else if (LV_EVENT_LONG_PRESSED == event)
+    {
         app_mainmenu_icons_transform(true);
     }
     else if ((LV_EVENT_SHORT_CLICKED == event) &&
@@ -1191,6 +1197,8 @@ static void on_resume(void)
 {
     /* MainMenu owns the honeycomb swipe surface, not app-back navigation. */
     lvsf_gesture_disable();
+    /* A launched icon stays enlarged through the opening transition only. */
+    app_mainmenu_icons_transform(true);
 }
 
 static void on_pause(void)
