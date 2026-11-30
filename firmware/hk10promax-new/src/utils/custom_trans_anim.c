@@ -292,7 +292,7 @@ static void enter_or_exit_anim_default(gui_anim_obj_t img, void *user_data, uint
         else
         {
             /* Entering Background Main Menu: Scales down from 150% (384) to 100% (256) & fades in */
-            zoom_start = (LV_IMG_ZOOM_NONE * 2); // 448
+            zoom_start = (LV_IMG_ZOOM_NONE * 3) / 2; // 150%
             zoom_end = LV_IMG_ZOOM_NONE;
         }
     }
