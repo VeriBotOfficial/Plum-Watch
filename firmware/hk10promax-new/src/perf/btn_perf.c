@@ -58,7 +58,11 @@ int32_t perf_button_register(uint32_t pin, uint8_t active_poll)
     if (button_count >= MAX_BUTTONS)
         return -1;
 
-    button_cfg_t cfg;
+    /* The SiFli 2.5.x button config includes optional debounce/name fields.
+     * Zero-initialize the whole structure so the driver never reads garbage. */
+    button_cfg_t cfg = {0};
+    cfg.debounce_time = 25;
+    cfg.name = RT_NULL;
     cfg.pin = pin;
     cfg.active_state = active_poll;
     cfg.mode = PIN_MODE_INPUT;

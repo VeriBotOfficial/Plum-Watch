@@ -135,9 +135,6 @@ static void boot_splash_show(void)
     #define CROWN_BUTTON_ACTIVE_POL 0
 #endif
 
-#define BSP_KEY3_PIN 25
-#define LEFT_BUTTON_ACTIVE_POL 1
-
 /* Button service callbacks may run outside the LVGL thread. Queue only. */
 static void queue_home_navigation(void)
 {
@@ -150,11 +147,6 @@ static void on_down_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
         queue_home_navigation();
-}
-
-static void on_left_btn_callback(button_action_t event)
-{
-    (void)event;
 }
 
 static void on_crown_btn_callback(button_action_t event)
@@ -225,9 +217,6 @@ static void app_watch_entry()
 
     int crown_btn_id = perf_button_register(BSP_KEY2_PIN, CROWN_BUTTON_ACTIVE_POL);
     perf_button_add_trigger(crown_btn_id, on_crown_btn_callback);
-
-    int left_btn_id = perf_button_register(BSP_KEY3_PIN, LEFT_BUTTON_ACTIVE_POL);
-    perf_button_add_trigger(left_btn_id, on_left_btn_callback);
 
     crown_init();
     gs_init();

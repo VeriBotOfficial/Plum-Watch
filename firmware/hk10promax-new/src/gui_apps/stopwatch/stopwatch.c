@@ -163,13 +163,15 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(cont,lv_color_black(),0);
     lv_obj_set_style_bg_opa(cont,LV_OPA_COVER,0);
     lv_obj_set_style_border_width(cont,0,0);
+    lv_obj_set_style_radius(cont,42,0);
+    lv_obj_set_style_clip_corner(cont,true,0);
     lv_obj_set_style_pad_all(cont,0,0);
     lv_obj_clear_flag(cont,LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *clock=lv_label_create(cont);
     lv_obj_set_style_text_color(clock,lv_color_white(),0);
     lv_obj_set_style_text_font(clock,stopwatch_font(14),0);
-    lv_obj_align(clock,LV_ALIGN_TOP_RIGHT,-20,18);
+    lv_obj_align(clock,LV_ALIGN_TOP_RIGHT,-28,26);
     if (clock_timer) lv_timer_del(clock_timer);
     clock_timer = lv_timer_create(stopwatch_clock_cb, 60000, clock);
     stopwatch_clock_cb(clock_timer);
@@ -178,20 +180,20 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_label_set_text(title,"Stopwatch");
     lv_obj_set_style_text_color(title,lv_color_white(),0);
     lv_obj_set_style_text_font(title,stopwatch_bold_font(20),0);
-    lv_obj_align(title,LV_ALIGN_TOP_MID,0,38);
+    lv_obj_align(title,LV_ALIGN_TOP_MID,0,44);
 
     time_label=lv_label_create(cont);
-    lv_obj_set_width(time_label,LV_HOR_RES_MAX-28);
+    lv_obj_set_width(time_label,LV_HOR_RES_MAX-56);
     lv_label_set_long_mode(time_label,LV_LABEL_LONG_CLIP);
     lv_obj_set_style_text_align(time_label,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_align(time_label,LV_ALIGN_TOP_MID,0,92);
+    lv_obj_align(time_label,LV_ALIGN_TOP_MID,0,100);
     lv_obj_set_style_text_color(time_label,lv_color_white(),0);
     lv_obj_set_style_text_font(time_label,stopwatch_bold_font(36),0);
     lv_label_set_text(time_label,"00:00.00");
 
     lap_list=lv_list_create(cont);
-    lv_obj_set_size(lap_list,LV_HOR_RES_MAX-48,126);
-    lv_obj_align(lap_list,LV_ALIGN_TOP_MID,0,165);
+    lv_obj_set_size(lap_list,LV_HOR_RES_MAX-56,120);
+    lv_obj_align(lap_list,LV_ALIGN_TOP_MID,0,172);
     lv_obj_set_style_bg_color(lap_list,lv_color_hex(0x202124),0);
     lv_obj_set_style_border_width(lap_list,0,0);
     lv_obj_set_style_radius(lap_list,22,0);
@@ -199,8 +201,8 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_set_scrollbar_mode(lap_list,LV_SCROLLBAR_MODE_OFF);
 
     btn_start_pause=lv_btn_create(cont);
-    lv_obj_set_size(btn_start_pause,LV_HOR_RES_MAX/2-24,72);
-    lv_obj_align(btn_start_pause,LV_ALIGN_BOTTOM_LEFT,16,-16);
+    lv_obj_set_size(btn_start_pause,(LV_HOR_RES_MAX-72)/2,64);
+    lv_obj_align(btn_start_pause,LV_ALIGN_BOTTOM_LEFT,28,-26);
     lv_obj_set_style_bg_color(btn_start_pause,lv_color_hex(0x239B62),0);
     lv_obj_set_style_bg_color(btn_start_pause,lv_color_hex(0x2DAD70),LV_PART_MAIN | LV_STATE_PRESSED);
 
@@ -213,8 +215,8 @@ static void stopwatch_ui_init(lv_obj_t *parent)
     lv_obj_center(btn_start_pause_label);
 
     lv_obj_t *lap=lv_btn_create(cont);
-    lv_obj_set_size(lap,LV_HOR_RES_MAX/2-24,72);
-    lv_obj_align(lap,LV_ALIGN_BOTTOM_RIGHT,-16,-16);
+    lv_obj_set_size(lap,(LV_HOR_RES_MAX-72)/2,64);
+    lv_obj_align(lap,LV_ALIGN_BOTTOM_RIGHT,-28,-26);
     lv_obj_set_style_bg_color(lap,lv_color_hex(0x303136),0);
     lv_obj_set_style_bg_color(lap,lv_color_hex(0x414249),LV_PART_MAIN | LV_STATE_PRESSED);
 

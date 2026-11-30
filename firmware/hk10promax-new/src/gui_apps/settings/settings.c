@@ -217,7 +217,7 @@ static void settings_gesture_event(lv_event_t *e)
     if (code == LV_EVENT_PRESSED)
     {
         settings_gesture_start = point;
-        settings_gesture_tracking = point.x <= 54;
+        settings_gesture_tracking = point.x <= 76;
         settings_gesture_consumed = false;
         return;
     }
@@ -228,7 +228,7 @@ static void settings_gesture_event(lv_event_t *e)
 
     const lv_coord_t dx = point.x - settings_gesture_start.x;
     const lv_coord_t dy = point.y - settings_gesture_start.y;
-    if (dx >= 52 && LV_ABS(dy) <= 42)
+    if (dx >= 56 && LV_ABS(dy) <= 44)
     {
         settings_gesture_consumed = true;
         settings_gesture_tracking = false;
@@ -237,7 +237,7 @@ static void settings_gesture_event(lv_event_t *e)
         else if (settings_current_page != SETTINGS_PAGE_HOME)
             settings_show_page(SETTINGS_PAGE_HOME);
         else
-            gui_app_run("MainMenu");
+            gui_app_goback();
     }
 }
 
@@ -355,7 +355,7 @@ static void settings_show_page(int page)
     }
     lv_label_set_text(settings_header_title, title);
     lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID,
-                  page == SETTINGS_PAGE_HOME ? 0 : 60, 0);
+                  page == SETTINGS_PAGE_HOME ? 0 : 78, 0);
 
     if (page == SETTINGS_PAGE_HOME)
     {
@@ -462,12 +462,15 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(root, lv_color_hex(SETTINGS_BG), 0);
     lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(root, 0, 0);
-    lv_obj_set_style_pad_all(root, 14, 0);
+    lv_obj_set_style_radius(root, 42, 0);
+    lv_obj_set_style_clip_corner(root, true, 0);
+    /* Keep every control inside the rounded display's safe rectangle. */
+    lv_obj_set_style_pad_all(root, 26, 0);
     lv_obj_set_style_pad_row(root, 12, 0);
     lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *header = lv_obj_create(root);
-    lv_obj_set_size(header, LV_PCT(100), 64);
+    lv_obj_set_size(header, LV_PCT(100), 72);
     lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(header, 0, 0);
     lv_obj_set_style_pad_all(header, 0, 0);
@@ -475,7 +478,7 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_align(header, LV_ALIGN_TOP_MID, 0, 0);
 
     settings_back_button = lv_btn_create(header);
-    lv_obj_set_size(settings_back_button, 56, 56);
+    lv_obj_set_size(settings_back_button, 64, 64);
     lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(SETTINGS_CARD), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(settings_back_button, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_radius(settings_back_button, LV_RADIUS_CIRCLE, LV_PART_MAIN);
@@ -487,7 +490,7 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_t *back = lv_label_create(settings_back_button);
     lv_label_set_text(back, LV_SYMBOL_LEFT);
     lv_obj_set_style_text_color(back, lv_color_hex(SETTINGS_ACCENT), 0);
-    lv_obj_set_style_text_font(back, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(back, settings_bold_font(20), 0);
     lv_obj_center(back);
     lv_obj_add_flag(settings_back_button, LV_OBJ_FLAG_HIDDEN);
 
@@ -495,7 +498,7 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_label_set_text(settings_header_title, "Settings");
     lv_obj_set_style_text_color(settings_header_title, lv_color_hex(SETTINGS_ACCENT), 0);
     lv_obj_set_style_text_font(settings_header_title, settings_bold_font(20), 0);
-    lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID, 78, 0);
 
     lv_obj_t *clock = lv_label_create(header);
     lv_obj_set_style_text_color(clock, lv_color_hex(SETTINGS_TEXT), 0);
@@ -508,7 +511,7 @@ static void settings_ui_init(lv_obj_t *parent)
     settings_content = lv_obj_create(root);
     lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(settings_content, settings_gesture_event, LV_EVENT_PRESSING, NULL);
-    lv_obj_set_size(settings_content, LV_PCT(100), LV_VER_RES_MAX - 110);
+    lv_obj_set_size(settings_content, LV_PCT(100), LV_VER_RES_MAX - 152);
     lv_obj_set_style_bg_opa(settings_content, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(settings_content, 0, 0);
     lv_obj_set_style_pad_all(settings_content, 0, 0);

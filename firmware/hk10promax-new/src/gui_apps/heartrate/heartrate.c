@@ -187,13 +187,15 @@ static void heartrate_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(root, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(root, 0, 0);
+    lv_obj_set_style_radius(root, 42, 0);
+    lv_obj_set_style_clip_corner(root, true, 0);
     lv_obj_set_style_pad_all(root, 0, 0);
     lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *clock = lv_label_create(root);
     lv_obj_set_style_text_color(clock, lv_color_white(), 0);
     lv_obj_set_style_text_font(clock, heartrate_font(16), 0);
-    lv_obj_align(clock, LV_ALIGN_TOP_RIGHT, -22, 20);
+    lv_obj_align(clock, LV_ALIGN_TOP_RIGHT, -28, 26);
     if (clock_timer) lv_timer_del(clock_timer);
     clock_timer = lv_timer_create(heart_clock_cb, 60000, clock);
     heart_clock_cb(clock_timer);
@@ -237,31 +239,31 @@ static void heartrate_ui_init(lv_obj_t *parent)
     lv_label_set_text(current, "Current");
     lv_obj_set_style_text_color(current, lv_color_white(), 0);
     lv_obj_set_style_text_font(current, heartrate_font(16), 0);
-    lv_obj_align(current, LV_ALIGN_BOTTOM_LEFT, 22, -105);
+    lv_obj_align(current, LV_ALIGN_BOTTOM_LEFT, 28, -116);
 
     bpm_label = lv_label_create(root);
     lv_label_set_text(bpm_label, "--");
     lv_obj_set_style_text_color(bpm_label, lv_color_white(), 0);
     lv_obj_set_style_text_font(bpm_label, heartrate_bold_font(36), 0);
-    lv_obj_align(bpm_label, LV_ALIGN_BOTTOM_LEFT, 22, -62);
+    lv_obj_align(bpm_label, LV_ALIGN_BOTTOM_LEFT, 28, -72);
 
     lv_obj_t *unit = lv_label_create(root);
     lv_label_set_text(unit, "BPM");
     lv_obj_set_style_text_color(unit, lv_color_hex(0xFF503D), 0);
     lv_obj_set_style_text_font(unit, heartrate_bold_font(16), 0);
-    lv_obj_align(unit, LV_ALIGN_BOTTOM_LEFT, 92, -70);
+    lv_obj_align(unit, LV_ALIGN_BOTTOM_LEFT, 98, -80);
 
     status_label = lv_label_create(root);
     lv_label_set_text(status_label, hr_device ? "Ready" : "Sensor unavailable");
     lv_obj_set_style_text_color(status_label, lv_color_hex(HR_MUTED), 0);
     lv_obj_set_style_text_font(status_label, heartrate_font(14), 0);
-    lv_obj_align(status_label, LV_ALIGN_BOTTOM_LEFT, 22, -35);
+    lv_obj_align(status_label, LV_ALIGN_BOTTOM_LEFT, 28, -44);
 
     average_label = lv_label_create(root);
     lv_label_set_text(average_label, "Average  --");
     lv_obj_set_style_text_color(average_label, lv_color_hex(HR_MUTED), 0);
     lv_obj_set_style_text_font(average_label, heartrate_font(14), 0);
-    lv_obj_align(average_label, LV_ALIGN_BOTTOM_LEFT, 22, -14);
+    lv_obj_align(average_label, LV_ALIGN_BOTTOM_LEFT, 28, -24);
     range_label = NULL;
 
     /* Tap the heart-rate screen to start or pause a measurement. */

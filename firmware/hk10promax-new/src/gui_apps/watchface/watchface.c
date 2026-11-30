@@ -601,7 +601,8 @@ static void watchface_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(root, lv_color_hex(WF_BG), 0);
     lv_obj_set_style_bg_opa(root, LV_OPA_TRANSP, 0);  // Start transparent for cross-fade
     lv_obj_set_style_border_width(root, 0, 0);
-    lv_obj_set_style_radius(root, 0, 0);
+    lv_obj_set_style_radius(root, 42, 0);
+    lv_obj_set_style_clip_corner(root, true, 0);
     lv_obj_set_style_pad_all(root, 0, 0);
     lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(root, LV_OBJ_FLAG_CLICKABLE);

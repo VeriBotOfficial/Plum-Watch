@@ -16,7 +16,7 @@
 
 /* SiFli reserves 0xEF for customer-defined switch animations. */
 #define PLUM_SWITCH_ANIM_ID 0xEFu
-#define PLUM_ZOOM_MIN       ((LV_IMG_ZOOM_NONE * 22) / 100)
+#define PLUM_ZOOM_MIN       (LV_IMG_ZOOM_NONE / 8)
 #define PLUM_PROGRESS_MAX   1024
 
 static lv_point_t g_anim_pivot = {
@@ -58,9 +58,14 @@ static void plum_zoom_anim_progress(lv_baseanim_t *baseanim,
     int32_t t = (progress * PLUM_PROGRESS_MAX) /
                 LV_SWITCHANIM_PROGRESS_MAX;
     bool entering = (lv_baseanim_get_type(baseanim) == LV_BASEANIM_ENTER_TYPE);
+    lv_baseanim_para_t *para = lv_baseanim_get_para(baseanim);
+    bool is_back = para && (para->flag & LV_SWITCHANIM_FLAG_IS_BACK);
     int32_t eased = entering ? plum_ease_out(t) : plum_ease_in(t);
 
-    /* Convert the absolute launcher coordinate into screenshot-local space. */
+    /* The framework supplies two independent snapshots. On launch, expand
+     * the app from the tapped icon while the launcher grows behind it. On
+     * back, reverse both layers: the app contracts into that same icon and
+     * the launcher returns from the enlarged background. */
     lv_area_t anim_area;
     lv_obj_get_coords(anim_obj, &anim_area);
     lv_coord_t width = lv_obj_get_width(anim_obj);
@@ -76,30 +81,37 @@ static void plum_zoom_anim_progress(lv_baseanim_t *baseanim,
     if (pivot_y >= height) pivot_y = height - 1;
     lv_img_set_pivot(anim_obj, pivot_x, pivot_y);
 
-    int32_t zoom;
-    int32_t opacity;
+    int32_t zoom_start;
+    int32_t zoom_end;
+    int32_t opacity_start;
+    int32_t opacity_end;
+
     if (entering)
     {
-        zoom = PLUM_ZOOM_MIN +
-               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) /
-                   PLUM_PROGRESS_MAX;
-        opacity = (255 * eased) / PLUM_PROGRESS_MAX;
+        zoom_start = is_back ? ((LV_IMG_ZOOM_NONE * 7) / 4) : PLUM_ZOOM_MIN;
+        zoom_end = LV_IMG_ZOOM_NONE;
+        opacity_start = 0;
+        opacity_end = 255;
     }
     else
     {
-        zoom = LV_IMG_ZOOM_NONE -
-               ((LV_IMG_ZOOM_NONE - PLUM_ZOOM_MIN) * eased) /
-                   PLUM_PROGRESS_MAX;
-        opacity = 255 - (255 * eased) / PLUM_PROGRESS_MAX;
+        zoom_start = LV_IMG_ZOOM_NONE;
+        zoom_end = is_back ? PLUM_ZOOM_MIN : ((LV_IMG_ZOOM_NONE * 7) / 4);
+        opacity_start = 255;
+        opacity_end = 0;
     }
 
+    int32_t zoom = zoom_start +
+                   ((zoom_end - zoom_start) * eased) / PLUM_PROGRESS_MAX;
+    int32_t opacity = opacity_start +
+                      ((opacity_end - opacity_start) * eased) / PLUM_PROGRESS_MAX;
     if (zoom < 1) zoom = 1;
     if (opacity < 0) opacity = 0;
     if (opacity > 255) opacity = 255;
     lv_img_set_zoom(anim_obj, (uint16_t)zoom);
     lv_obj_set_style_img_opa(anim_obj, (lv_opa_t)opacity, LV_PART_MAIN);
-    lv_obj_invalidate(anim_obj);
-    lv_obj_invalidate(lv_scr_act());
+    /* LVGL image zoom/opacity setters already invalidate the image. Avoid
+     * invalidating the active screen from inside the switch-animation callback. */
 }
 
 BUILTIN_ANIMATION(plum_zoom_anim, PLUM_SWITCH_ANIM_ID,

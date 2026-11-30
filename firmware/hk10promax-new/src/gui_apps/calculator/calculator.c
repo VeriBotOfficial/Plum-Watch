@@ -190,12 +190,14 @@ static void calc_ui_init(lv_obj_t *parent)
     lv_obj_set_style_bg_color(cont, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(cont, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(cont, 0, 0);
+    lv_obj_set_style_radius(cont, 42, 0);
+    lv_obj_set_style_clip_corner(cont, true, 0);
     lv_obj_set_style_pad_all(cont, 0, 0);
     lv_obj_clear_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
 
     disp_label = lv_label_create(cont);
-    lv_obj_set_size(disp_label, LV_HOR_RES_MAX - 34, 58);
-    lv_obj_align(disp_label, LV_ALIGN_TOP_MID, 0, 26);
+    lv_obj_set_size(disp_label, LV_HOR_RES_MAX - 56, 58);
+    lv_obj_align(disp_label, LV_ALIGN_TOP_MID, 0, 30);
     lv_obj_set_style_text_color(disp_label, lv_color_white(), 0);
     lv_obj_set_style_text_font(disp_label, calc_font(36), 0);
     lv_obj_set_style_text_align(disp_label, LV_TEXT_ALIGN_RIGHT, 0);
@@ -203,8 +205,9 @@ static void calc_ui_init(lv_obj_t *parent)
     lv_label_set_text(disp_label, "0");
 
     const char *keys[19] = {"C","+/-","TIP","÷","7","8","9","×","4","5","6","-","1","2","3","+","0",".","="};
-    const int gap=5, top=96, bottom=12, rows=5;
-    const int kw=(LV_HOR_RES_MAX-32-3*gap)/4;
+    /* Reserve a 28px horizontal and 32px bottom safe inset for the curved glass. */
+    const int gap=6, top=104, bottom=32, rows=5;
+    const int kw=(LV_HOR_RES_MAX-56-3*gap)/4;
     const int kh=(LV_VER_RES_MAX-top-bottom-(rows-1)*gap)/rows;
     const int left=(LV_HOR_RES_MAX-(4*kw+3*gap))/2;
     for(int i=0;i<19;i++) {
