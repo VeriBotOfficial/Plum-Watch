@@ -109,7 +109,7 @@ static void plum_watchos_transition_progress(lv_baseanim_t *baseanim,
     lv_obj_set_style_img_opa(anim_obj, (lv_opa_t)opacity, LV_PART_MAIN);
 }
 
-BUILTIN_ANIMATION(plum_watchos_transition,
+BUILTIN_ANIMATION(plum_transition,
                   PLUM_WATCHOS_SWITCHANIM_ID,
                   plum_watchos_transition_progress);
 
