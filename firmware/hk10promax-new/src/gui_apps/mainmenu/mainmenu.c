@@ -5,6 +5,7 @@
 #include "littlevgl2rtt.h"
 #include "lvgl.h"
 #include "lvsf.h"
+#include "lvsf_gesture.h"
 #include <rtdevice.h>
 #include <rtthread.h>
 
@@ -575,6 +576,7 @@ static int layout_icon_transform(uint32_t row_idx, uint32_t col_idx,
     *p_float_x = float_x;
     *p_float_y = float_y;
     *p_float_icon_w = float_icon_r * 2;
+    *p_float_icon_h = float_icon_r * 2;
     *p_float_pivot_r = pivot_r; // Icon pivot to screen pivot
 
     return (0 == float_icon_r) ? 0 : 1;
@@ -610,8 +612,14 @@ static int32_t app_mainmenu_draw_icon(lv_obj_t *obj, float pi_x, float pi_y,
 
         obj->flags &= (~LV_OBJ_FLAG_HIDDEN);
 
-        // Updata zoom
-        zoom = (uint16_t)(w * 256 / (float)img_w);
+        /* Respect both dimensions so transformed icons stay inside their
+         * computed bounds while the honeycomb moves around the screen. */
+        float scale_x = w / (float)img_w;
+        float scale_y = h / (float)img_h;
+        float scale = LV_MIN(scale_x, scale_y);
+        if (scale < 0.0f) scale = 0.0f;
+        if (scale > 1.25f) scale = 1.25f;
+        zoom = (uint16_t)(scale * 256.0f);
 #ifndef DISABLE_LVGL_V8
         ((lv_img_t *)obj)->zoom = zoom;
 #else
@@ -1141,6 +1149,7 @@ static app_mainmenu_item_t *new_app_item(char *name, const lv_img_dsc_t *icon,
 
 static void on_start(void)
 {
+    lvsf_gesture_disable();
     cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
     uint16_t max_icons;
 
@@ -1180,10 +1189,13 @@ static void on_start(void)
 
 static void on_resume(void)
 {
+    /* MainMenu owns the honeycomb swipe surface, not app-back navigation. */
+    lvsf_gesture_disable();
 }
 
 static void on_pause(void)
 {
+    lvsf_gesture_enable();
 #ifdef AUTO_CIRCLE_ANIM
     lv_anim_del(app_mainmenu_ctx.pg_obj, app_mainmenu_auto_circle);
 #endif
@@ -1197,6 +1209,7 @@ static void on_pause(void)
 
 static void on_stop(void)
 {
+    lvsf_gesture_enable();
     rt_free(app_mainmenu_ctx.list);
     app_mainmenu_ctx.list = NULL;
 #ifdef DEBUG_APP_MAINMENU_DISPLAY_ICON_COORDINATE

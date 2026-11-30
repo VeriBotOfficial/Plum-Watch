@@ -5,6 +5,7 @@
 #include <rtdevice.h>
 #include "rtconfig.h"
 #include "lvsf.h"
+#include "lvsf_gesture.h"
 #include <lv_ext_resource_manager.h>
 #include <rtthread.h>
 #include "gui_app_fwk.h"
@@ -622,6 +623,7 @@ void watchface_root_fade_in(void)
 
 static void on_start(void)
 {
+    lvsf_gesture_disable();
     selector_open = false;
     selector = NULL;
     root = NULL;
@@ -635,6 +637,7 @@ static void on_start(void)
 
 static void on_stop(void)
 {
+    lvsf_gesture_enable();
     if (clock_timer)
     {
         lv_timer_del(clock_timer);

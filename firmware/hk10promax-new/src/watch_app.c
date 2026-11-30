@@ -6,6 +6,7 @@
 #include "littlevgl2rtt.h"
 #include "log.h"
 #include "lv_ex_data.h"
+#include "lv_freetype.h"
 #include "lv_ext_resource_manager.h"
 
 LV_IMG_DECLARE(plum_logo_white);
@@ -201,6 +202,8 @@ static void app_watch_entry()
 
     lv_ex_data_pool_init();
     resource_init();
+    /* Load the bundled SF Pro font before creating any LVGL labels. */
+    lv_freetype_open_font(true);
 
     int down_btn_id = perf_button_register(BSP_KEY1_PIN, DOWN_BUTTON_ACTIVE_POL);
     perf_button_add_trigger(down_btn_id, on_down_btn_callback);
