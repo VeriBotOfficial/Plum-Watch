@@ -1,5 +1,5 @@
 source "B:/SiFli/customer/boards/eh-lb525/hcpu/Kconfig.board"
 source "$SIFLI_SDK/Kconfig.v2"
 source "$SIFLI_SDK/customer/boards/Kconfig.v2"
-osource "B:/hk_watchs_hack-main/projects/hk10promax_firmware/v1/watch/project/sf-pkgs/Kconfig.conandeps"
-source "B:/hk_watchs_hack-main/projects/hk10promax_firmware/v1/watch/project/Kconfig.proj"
+osource "B:/PlumOS/firmware/hk10promax-new/project/sf-pkgs/Kconfig.conandeps"
+source "B:/PlumOS/firmware/hk10promax-new/project/Kconfig.proj"

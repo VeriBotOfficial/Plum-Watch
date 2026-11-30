@@ -12,7 +12,7 @@
 
 LV_IMG_DECLARE(img_clock);
 #define APP_ID "Watchface"
-#define WF_BG 0x090A0D
+#define WF_BG 0x000000
 #define WF_PANEL 0x17191F
 #define WF_MUTED 0x858A96
 #define WF_TEXT 0xF4F5F7
@@ -541,13 +541,16 @@ static void build_fallback_face(void)
     lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -18);
 }
 
+/* Forward declaration for boot splash cross-fade */
+extern void watchface_root_fade_in(void);
+
 static void watchface_ui_init(lv_obj_t *parent)
 {
     root = lv_obj_create(parent);
     lv_obj_set_size(root, LV_HOR_RES_MAX, LV_VER_RES_MAX);
     lv_obj_set_pos(root, 0, 0);
     lv_obj_set_style_bg_color(root, lv_color_hex(WF_BG), 0);
-    lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_opa(root, LV_OPA_TRANSP, 0);  // Start transparent for cross-fade
     lv_obj_set_style_border_width(root, 0, 0);
     lv_obj_set_style_radius(root, 0, 0);
     lv_obj_set_style_pad_all(root, 0, 0);
@@ -558,6 +561,22 @@ static void watchface_ui_init(lv_obj_t *parent)
     build_package_face();
     if (!background_image)
         build_fallback_face();
+}
+
+/* Called by boot_splash_show to fade in the watchface root during cross-fade */
+void watchface_root_fade_in(void)
+{
+    if (root)
+    {
+        lv_anim_t fade_in;
+        lv_anim_init(&fade_in);
+        lv_anim_set_var(&fade_in, root);
+        lv_anim_set_exec_cb(&fade_in, (lv_anim_exec_xcb_t)lv_obj_set_style_bg_opa);
+        lv_anim_set_values(&fade_in, LV_OPA_TRANSP, LV_OPA_COVER);
+        lv_anim_set_time(&fade_in, 500);
+        lv_anim_set_path_cb(&fade_in, lv_anim_path_ease_out);
+        lv_anim_start(&fade_in);
+    }
 }
 
 static void on_start(void)

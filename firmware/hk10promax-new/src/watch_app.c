@@ -1,4 +1,5 @@
 #include <rtdevice.h>
+#include <stdlib.h>
 #include "app_mem.h"
 #include "drv_lcd.h"
 #include "gui_app_fwk.h"
@@ -50,6 +51,9 @@ static void boot_splash_delete(lv_anim_t *anim)
         lv_obj_del(splash);
 }
 
+/* Forward declaration for watchface cross-fade */
+extern void watchface_root_fade_in(void);
+
 static void boot_splash_show(void)
 {
     lv_obj_t *splash = lv_obj_create(lv_layer_top());
@@ -70,7 +74,7 @@ static void boot_splash_show(void)
     lv_obj_align(logo, LV_ALIGN_CENTER, 0, 0);
     lv_obj_set_style_img_opa(logo, LV_OPA_TRANSP, LV_PART_MAIN);
 
-    /* A restrained scale-up and fade-in, followed by a short hold and fade. */
+    /* Phase 1: Fade in (logo zoom + splash fade in) ~700ms */
     lv_anim_t zoom;
     lv_anim_init(&zoom);
     lv_anim_set_var(&zoom, logo);
@@ -90,16 +94,33 @@ static void boot_splash_show(void)
     lv_anim_set_path_cb(&fade_in, lv_anim_path_ease_out);
     lv_anim_start(&fade_in);
 
-    lv_anim_t fade_out;
-    lv_anim_init(&fade_out);
-    lv_anim_set_var(&fade_out, splash);
-    lv_anim_set_exec_cb(&fade_out, boot_splash_set_opa);
-    lv_anim_set_values(&fade_out, LV_OPA_COVER, LV_OPA_TRANSP);
-    lv_anim_set_delay(&fade_out, 1700);
-    lv_anim_set_time(&fade_out, 450);
-    lv_anim_set_path_cb(&fade_out, lv_anim_path_ease_in);
-    lv_anim_set_ready_cb(&fade_out, boot_splash_delete);
-    lv_anim_start(&fade_out);
+    /* Phase 2: Hold for random 4-7 seconds, then cross-fade */
+    static lv_anim_t cross_fade_out;
+    static lv_anim_t cross_fade_in;
+
+    /* Random delay: 4000-7000ms after boot */
+    uint32_t hold_delay = 4000 + (rand() % 3001);
+
+    /* Fade out splash */
+    lv_anim_init(&cross_fade_out);
+    lv_anim_set_var(&cross_fade_out, splash);
+    lv_anim_set_exec_cb(&cross_fade_out, boot_splash_set_opa);
+    lv_anim_set_values(&cross_fade_out, LV_OPA_COVER, LV_OPA_TRANSP);
+    lv_anim_set_delay(&cross_fade_out, hold_delay);
+    lv_anim_set_time(&cross_fade_out, 500);
+    lv_anim_set_path_cb(&cross_fade_out, lv_anim_path_ease_in);
+
+    /* Fade in watchface (cross-fade) - starts at same time as splash fade-out */
+    lv_anim_init(&cross_fade_in);
+    lv_anim_set_var(&cross_fade_in, NULL);  // We'll use a custom exec cb
+    lv_anim_set_exec_cb(&cross_fade_in, (lv_anim_exec_xcb_t)watchface_root_fade_in);
+    lv_anim_set_values(&cross_fade_in, 0, 1);  // Dummy values, not used
+    lv_anim_set_delay(&cross_fade_in, hold_delay);
+    lv_anim_set_time(&cross_fade_in, 500);
+    lv_anim_set_path_cb(&cross_fade_in, lv_anim_path_ease_out);
+    lv_anim_set_ready_cb(&cross_fade_out, boot_splash_delete);
+    lv_anim_start(&cross_fade_out);
+    lv_anim_start(&cross_fade_in);
 }
 #ifdef BSP_KEY1_ACTIVE_HIGH
     #define DOWN_BUTTON_ACTIVE_POL 1
@@ -120,6 +141,10 @@ static void on_down_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
     {
+        /* Down button: go back from current app.
+         * Use gui_app_run to switch to the other top-level app (watchface <-> main menu)
+         * which properly sends a message to the app scheduler thread.
+         * This avoids the CHECK_CUR_RTOS_TASK() assertion in gui_app_goback(). */
         if (gui_app_is_actived(WATCHFACE_APP_NAME))
         {
             gui_app_run(MENU_APP_NAME);
@@ -130,7 +155,9 @@ static void on_down_btn_callback(button_action_t event)
         }
         else
         {
-            gui_app_goback();
+            /* In a sub-app: go back to watchface (home) as a safe fallback.
+             * We can't call gui_app_goback() directly from button context (wrong thread). */
+            gui_app_run(WATCHFACE_APP_NAME);
         }
     }
 }
@@ -147,7 +174,21 @@ static void on_crown_btn_callback(button_action_t event)
 {
     if (event == BUTTON_PRESSED)
     {
-        rt_kprintf("Crown Button Pressed");
+        /* Crown button: toggle between watchface and main menu with animation.
+         * This is the primary navigation button - crown = home/menu toggle. */
+        if (gui_app_is_actived(WATCHFACE_APP_NAME))
+        {
+            gui_app_run(MENU_APP_NAME);
+        }
+        else if (gui_app_is_actived(MENU_APP_NAME))
+        {
+            gui_app_run(WATCHFACE_APP_NAME);
+        }
+        else
+        {
+            /* In a sub-app: go back to watchface (home). */
+            gui_app_run(WATCHFACE_APP_NAME);
+        }
     }
 }
 

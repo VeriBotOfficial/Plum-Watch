@@ -479,9 +479,9 @@ LOAD linker stubs
 .debug_line     0x00000000      0x12a
  .debug_line    0x00000000      0x12a build_eh-lb525_hcpu\\ftab\\board\\ftab.o
 
-.debug_str      0x00000000      0x29d
- .debug_str     0x00000000      0x29d build_eh-lb525_hcpu\\ftab\\board\\ftab.o
-                                0x2ff (size before relaxing)
+.debug_str      0x00000000      0x282
+ .debug_str     0x00000000      0x282 build_eh-lb525_hcpu\\ftab\\board\\ftab.o
+                                0x2e4 (size before relaxing)
 
 Cross Reference Table
 
