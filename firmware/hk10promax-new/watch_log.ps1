@@ -4,7 +4,7 @@
 #   Then power-cycle / press reset on the watch and watch the boot log.
 #   Ctrl+C stops. If output is garbage or empty, try -Baud 921600 / 460800 / 115200.
 param(
-    [string]$Port = "COM3",
+    [string]$Port = "COM4",
     [int]$Baud = 1000000
 )
 

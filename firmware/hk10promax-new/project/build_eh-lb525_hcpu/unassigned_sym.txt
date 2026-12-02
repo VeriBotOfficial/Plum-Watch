@@ -1,0 +1,1 @@
+FT_CACHE_SIZE (defined at B:\SiFli/middleware/lvgl/Kconfig_mem:42) was assigned the value '350000' but got the value ''. Check these unsatisfied dependencies: LV_USING_FREETYPE_ENGINE (=n). 

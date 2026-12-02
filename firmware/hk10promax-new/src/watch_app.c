@@ -166,12 +166,29 @@ static void process_home_navigation(void)
         return;
 
     lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
-    cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
 
+    /*
+     * Digital Crown behaviour, Apple Watch style:
+     *   • Watchface  -> Main Menu (expand from centre)
+     *   • Main Menu  -> Watchface  (expand from centre)
+     *   • Any app    -> Main Menu  (collapse back into the icon that opened it;
+     *                               NULL tells the animator to reuse that icon)
+     */
     if (gui_app_is_actived(WATCHFACE_APP_NAME))
+    {
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
         gui_app_run(MENU_APP_NAME);
-    else
+    }
+    else if (gui_app_is_actived(MENU_APP_NAME))
+    {
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
         gui_app_run(WATCHFACE_APP_NAME);
+    }
+    else
+    {
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
+        gui_app_run(MENU_APP_NAME);
+    }
 }
 
 static void watch_font_prepare(void)
