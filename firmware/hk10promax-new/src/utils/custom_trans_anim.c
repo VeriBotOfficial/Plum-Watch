@@ -1,32 +1,27 @@
 /*
  * Plum WatchOS app transition — Apple Watch style, tuned for the watch.
  *
- * Motion model (grow out of / collapse into the icon):
- *   • The app screen starts as a small frame centred on the tapped icon and
- *     grows to fill the panel (opening), or shrinks from the panel back to that
- *     icon-sized frame (closing).
- *   • The launcher is left untouched behind the app, so the app is *revealed*
- *     growing over it — there is no flat cross-fade.
- *   • Opening uses a gentle spring (~3.7% overshoot); closing uses a snappy
- *     ease-in so it visibly snaps back into the icon slot.
+ * Open (tap an icon):
+ *   • The app container grows out of the tapped icon: it starts icon-sized and
+ *     centred on the icon, then expands to full screen.
+ *   • It crossfades in while the launcher (honeycomb) scales up around the same
+ *     icon (surrounding icons pushed outward) and fades out.
+ *   • Fast-start / slow-end cubic-bezier easing, zero bounce.
  *
- * This build is LVGL v8, whose image widget only supports uniform zoom. We keep
- * the image's natural centre pivot (set by lv_img_set_src) and drive zoom +
- * position ourselves, so the app frame is always centred on a point that
- * travels from the tapped icon to the panel centre:
+ * Close is the reverse: the app shrinks back into that icon and fades out while
+ * the honeycomb scales back to rest and is revealed.
  *
- *       zoom   : icon-size -> 100%
- *       centre : tapped icon centre -> panel centre
- *
- * That makes the screen visibly grow out of the icon and land perfectly
- * full-screen, instead of zooming from a corner or the middle of the panel.
+ * This build is LVGL v8: images only support uniform zoom, and lv_img_set_src
+ * puts the pivot at the image centre. So:
+ *   • app:      keep the centre pivot and move the object so the scaled frame is
+ *               centred on a point travelling icon -> panel centre;
+ *   • launcher: put the pivot on the tapped icon and zoom, so that icon stays
+ *               put and the rest of the grid scales around it.
  *
  * Performance:
- *   • Only the app snapshot is transformed; the launcher callback returns at
- *     once. That is one full-screen transform per frame (half the old cost).
- *   • No rotation and no opacity blending in the hot path.
- *   • No integer division: every step is a multiply + >>10 / >>9.
- *   • Start zoom and icon size are compile-time constants.
+ *   • Two image transforms per frame, no rotation.
+ *   • Easing is two 33-entry lookup tables (no libm, no exp/sin).
+ *   • Integer only: multiply + >>10 / >>5, no per-frame division.
  */
 #include <stdint.h>
 #include <stdbool.h>
@@ -57,12 +52,15 @@
 /* Zoom (Q8, 256 == 100%) that makes the app frame about icon-sized. */
 #define PLUM_ZOOM_START ((PLUM_ICON_DIAMETER * LV_IMG_ZOOM_NONE) / LV_VER_RES_MAX)
 
-/* Allow a small overshoot past 100% for the opening spring. */
-#define PLUM_ZOOM_CAP (LV_IMG_ZOOM_NONE + 32)
+/* Launcher zoom at the end of the open (grid pushed outward ~20%). */
+#define PLUM_ZOOM_BG (LV_IMG_ZOOM_NONE * 6 / 5)
 
-/* Gentle ease-out-back: c1 = 1.0, c3 = 2.0 in Q10 -> ~3.7% overshoot. */
-#define PLUM_SPRING_C1    1024
-#define PLUM_SPRING_C3    2048
+/* Ramp p from 0 at `s` to 1024 at `e` (call sites pass constants, so the
+ * division folds into a multiply at build time). */
+#define PLUM_PHASE(p, s, e)                                                 \
+    (((p) <= (s)) ? 0                                                       \
+     : (((p) >= (e)) ? PLUM_UNIT                                            \
+        : ((((p) - (s)) * PLUM_UNIT) / ((e) - (s)))))
 
 static lv_point_t g_default_pivot = {
     LV_HOR_RES_MAX / 2,
@@ -75,20 +73,40 @@ static lv_point_t g_pivot;
 static lv_point_t g_last_app_pivot;
 static bool       g_last_app_valid = false;
 
-static inline int32_t plum_ease_out_back(int32_t t)
-{
-    int32_t dx  = t - PLUM_UNIT;              /* <= 0 */
-    int32_t dx2 = (dx * dx) >> PLUM_SHIFT;
-    int32_t dx3 = (dx2 * dx) >> PLUM_SHIFT;
-    return PLUM_UNIT
-           + ((PLUM_SPRING_C3 * dx3) >> PLUM_SHIFT)
-           + ((PLUM_SPRING_C1 * dx2) >> PLUM_SHIFT);
-}
+/* Bumped on every transition so we only touch the switch screen once. */
+static uint32_t g_transition_gen = 0;
+static uint32_t g_bg_gen = 0;
 
-static inline int32_t plum_ease_in_cubic(int32_t t)
+/*
+ * The spec's easing curves, sampled at progress 0..1024 in steps of 32:
+ *   open  cubic-bezier(0.22, 1.0, 0.36, 1.0)
+ *   close cubic-bezier(0.25, 1.0, 0.40, 1.0)
+ * Both are fast at the start and decelerate smoothly; neither overshoots.
+ */
+static const uint16_t plum_open_tbl[33] = {
+    0, 141, 271, 389, 493, 584, 662, 728, 783, 829, 866, 897,
+    922, 943, 960, 973, 984, 993, 1001, 1006, 1011, 1014, 1017,
+    1019, 1021, 1022, 1023, 1023, 1024, 1024, 1024, 1024, 1024
+};
+
+static const uint16_t plum_close_tbl[33] = {
+    0, 125, 242, 350, 449, 538, 616, 685, 744, 794, 837, 872,
+    901, 926, 946, 962, 976, 987, 995, 1002, 1008, 1012, 1016,
+    1018, 1020, 1022, 1023, 1023, 1024, 1024, 1024, 1024, 1024
+};
+
+static inline int32_t plum_curve(const uint16_t *tbl, int32_t progress)
 {
-    int32_t t2 = (t * t) >> PLUM_SHIFT;
-    return (t2 * t) >> PLUM_SHIFT;
+    if (progress <= 0)
+        return 0;
+    if (progress >= LV_SWITCHANIM_PROGRESS_MAX)
+        return PLUM_UNIT;
+
+    int32_t idx  = progress >> 5;       /* 0..31 */
+    int32_t frac = progress & 31;       /* 0..31 */
+    int32_t a    = tbl[idx];
+    int32_t b    = tbl[idx + 1];
+    return a + (((b - a) * frac) >> 5);
 }
 
 static void plum_app_anim_progress(lv_baseanim_t *baseanim,
@@ -116,60 +134,95 @@ static void plum_app_anim_progress(lv_baseanim_t *baseanim,
      */
     bool is_app = (entering != is_back);
 
-    /* The launcher stays put; it is revealed as the app grows/shrinks. */
-    if (!is_app)
-        return;
+    /* Container motion: fast start, smooth deceleration, no bounce. */
+    int32_t morph = plum_curve(is_back ? plum_close_tbl : plum_open_tbl, progress);
 
-    /*
-     * The framework always raises the exit snapshot to the foreground. Raise
-     * the app snapshot above it so it is what we see growing out of the icon.
-     * Only do this when it is not already on top: lv_obj_move_foreground()
-     * invalidates the whole parent, so doing it every frame would be wasteful.
-     */
-    lv_obj_t *parent = lv_obj_get_parent(anim_obj);
-    if (parent && lv_obj_get_child(parent, -1) != anim_obj)
-        lv_obj_move_foreground(anim_obj);
+    if (is_app)
+    {
+        lv_obj_t *parent = lv_obj_get_parent(anim_obj);
 
-    /*
-     * Eased progress, normalised so e == 0 means "icon-sized, on the icon" and
-     * e == PLUM_UNIT means "full-screen", for both directions.
-     */
-    int32_t eased;
-    if (is_back)
-        eased = plum_ease_in_cubic(progress);    /* closing: snap into icon */
+        /*
+         * The switch screen has no background of its own, so when the launcher
+         * fades out it would reveal whatever was last in the frame buffer. Give
+         * it a black background once per transition so the fade always goes to
+         * black (matching the menu and the app).
+         */
+        if (parent && g_bg_gen != g_transition_gen)
+        {
+            lv_obj_set_style_bg_color(parent, lv_color_black(), 0);
+            lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, 0);
+            g_bg_gen = g_transition_gen;
+        }
+
+        /*
+         * The framework raises the exit snapshot to the foreground. On open that
+         * is the launcher, so lift the app above it. Only do it when it is not
+         * already on top: lv_obj_move_foreground() invalidates the parent.
+         */
+        if (parent && lv_obj_get_child(parent, -1) != anim_obj)
+            lv_obj_move_foreground(anim_obj);
+
+        /* e: 0 = icon-sized on the icon, 1024 = full-screen. */
+        int32_t e = is_back ? (PLUM_UNIT - morph) : morph;
+
+        int32_t zoom = PLUM_ZOOM_START +
+                       (((LV_IMG_ZOOM_NONE - PLUM_ZOOM_START) * e) >> PLUM_SHIFT);
+        if (zoom < 8)
+            zoom = 8;
+        if (zoom > LV_IMG_ZOOM_NONE)
+            zoom = LV_IMG_ZOOM_NONE;
+
+        /*
+         * Centre travels from the tapped icon to the panel centre. This is what
+         * makes the screen look like it is growing out of the icon rather than
+         * out of a corner or the middle of the panel.
+         */
+        lv_coord_t cx = g_pivot.x +
+                        (((LV_HOR_RES_MAX / 2 - g_pivot.x) * e) >> PLUM_SHIFT);
+        lv_coord_t cy = g_pivot.y +
+                        (((LV_VER_RES_MAX / 2 - g_pivot.y) * e) >> PLUM_SHIFT);
+
+        /*
+         * Crossfade: the app fades in with the container on open (so it is never
+         * a ghost), and fades out over the whole close.
+         */
+        int32_t opa = is_back ? (PLUM_UNIT - progress) : morph;
+
+        /*
+         * Keep the image's natural centre pivot, so the scaled frame is centred
+         * on the object's centre. We simply place that centre on (cx, cy).
+         */
+        lv_img_set_pivot(anim_obj, LV_HOR_RES_MAX >> 1, LV_VER_RES_MAX >> 1);
+        lv_img_set_zoom(anim_obj, (uint16_t)zoom);
+        lv_obj_set_pos(anim_obj,
+                       cx - (LV_HOR_RES_MAX >> 1),
+                       cy - (LV_VER_RES_MAX >> 1));
+        lv_obj_set_style_img_opa(anim_obj,
+                                 (lv_opa_t)((opa * 255) >> PLUM_SHIFT), 0);
+    }
     else
-        eased = plum_ease_out_back(progress);    /* opening: gentle spring  */
+    {
+        /*
+         * Launcher: scale the whole grid around the tapped icon, so the icons
+         * around it push outward on open and fall back on close. The icon stays
+         * put because it is the pivot.
+         */
+        int32_t start = is_back ? PLUM_ZOOM_BG : LV_IMG_ZOOM_NONE;
+        int32_t end   = is_back ? LV_IMG_ZOOM_NONE : PLUM_ZOOM_BG;
+        int32_t zoom  = start + (((end - start) * morph) >> PLUM_SHIFT);
 
-    int32_t e = is_back ? (PLUM_UNIT - eased) : eased;
+        /*
+         * Open: the honeycomb dissolves over the first 80% of the transition.
+         * Close: it is fully visible again and is revealed as the app shrinks.
+         */
+        int32_t opa = is_back ? PLUM_UNIT
+                              : (PLUM_UNIT - PLUM_PHASE(progress, 0, 819));
 
-    /* Zoom: icon-size -> 100%. */
-    int32_t zoom = PLUM_ZOOM_START +
-                   (((LV_IMG_ZOOM_NONE - PLUM_ZOOM_START) * e) >> PLUM_SHIFT);
-    if (zoom < 8)
-        zoom = 8;
-    if (zoom > PLUM_ZOOM_CAP)
-        zoom = PLUM_ZOOM_CAP;
-
-    /*
-     * Centre travels from the tapped icon to the panel centre. This is what
-     * makes the screen look like it is growing out of the icon rather than out
-     * of a corner or the middle of the panel.
-     */
-    lv_coord_t cx = g_pivot.x +
-                    (((LV_HOR_RES_MAX / 2 - g_pivot.x) * e) >> PLUM_SHIFT);
-    lv_coord_t cy = g_pivot.y +
-                    (((LV_VER_RES_MAX / 2 - g_pivot.y) * e) >> PLUM_SHIFT);
-
-    /*
-     * Keep the image's natural centre pivot (lv_img_set_src sets it), so the
-     * scaled frame is centred on the object's centre. We simply place that
-     * centre on the travelling point (cx, cy).
-     */
-    lv_img_set_pivot(anim_obj, LV_HOR_RES_MAX >> 1, LV_VER_RES_MAX >> 1);
-    lv_img_set_zoom(anim_obj, (uint16_t)zoom);
-    lv_obj_set_pos(anim_obj,
-                   cx - (LV_HOR_RES_MAX >> 1),
-                   cy - (LV_VER_RES_MAX >> 1));
+        lv_img_set_pivot(anim_obj, g_pivot.x, g_pivot.y);
+        lv_img_set_zoom(anim_obj, (uint16_t)zoom);
+        lv_obj_set_style_img_opa(anim_obj,
+                                 (lv_opa_t)((opa * 255) >> PLUM_SHIFT), 0);
+    }
 }
 
 BUILTIN_ANIMATION(plum_app_anim, PLUM_SWITCH_ANIM_ID, plum_app_anim_progress);
@@ -177,6 +230,8 @@ BUILTIN_ANIMATION(plum_app_anim, PLUM_SWITCH_ANIM_ID, plum_app_anim_progress);
 void cust_trans_anim_config(CUST_ANIM_TYPE_E type, lv_point_t *pivot)
 {
     (void)type;
+
+    g_transition_gen++;
 
     if (pivot)
     {
