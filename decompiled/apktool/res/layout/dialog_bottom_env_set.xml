@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textStyle="bold" android:textColor="@color/black" android:gravity="center" android:id="@id/tvTitle" android:paddingTop="20.0dp" android:paddingBottom="20.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="环境切换" android:paddingVertical="20.0dp" />
+    <View android:background="@color/line" android:layout_width="match_parent" android:layout_height="0.5dp" />
+    <TextView android:textColor="@color/black" android:gravity="center" android:id="@id/tvSit" android:layout_width="match_parent" android:layout_height="60.0dp" android:text="sit" />
+    <View android:background="@color/line" android:layout_width="match_parent" android:layout_height="0.5dp" />
+    <TextView android:textColor="@color/black" android:gravity="center" android:id="@id/tvPro" android:layout_width="match_parent" android:layout_height="60.0dp" android:text="pro" />
+    <View android:background="@color/line" android:layout_width="match_parent" android:layout_height="0.5dp" />
+    <TextView android:textColor="@color/color_de0a0a" android:id="@id/tvDesc" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+</androidx.appcompat.widget.LinearLayoutCompat>

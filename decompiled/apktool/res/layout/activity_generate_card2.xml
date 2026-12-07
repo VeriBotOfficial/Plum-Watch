@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/mTopBar" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintTop_toTopOf="parent" app:titleText="@string/device_tip_1024" />
+    <ImageView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="52.0dp" android:src="@drawable/search_card" />
+    <TextView android:textSize="21.0sp" android:textColor="@color/color_ff000000" android:gravity="center_horizontal" android:id="@id/tvContent1" android:paddingLeft="20.0dp" android:paddingRight="20.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="58.5dp" android:text="正在生成...20%" android:paddingHorizontal="20.0dp" />
+</androidx.appcompat.widget.LinearLayoutCompat>

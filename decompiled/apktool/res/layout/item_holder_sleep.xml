@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="@dimen/dp_168"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_696969" android:id="@id/tv_tip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:maxLines="1" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_title" />
+        <com.wakeup.howear.view.home.card.SleepHomeItemBarChart android:id="@id/mSleepBarChart" android:layout_width="match_parent" android:layout_height="@dimen/dp_50" android:layout_marginTop="@dimen/dp_12" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_tip" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/ll_bottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_12" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent">
+            <TextView android:textSize="@dimen/sp_21" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_value1" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_696969" android:id="@id/tv_tip1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hour" />
+            <TextView android:textSize="@dimen/sp_21" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_value2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_696969" android:id="@id/tv_tip2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/min" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

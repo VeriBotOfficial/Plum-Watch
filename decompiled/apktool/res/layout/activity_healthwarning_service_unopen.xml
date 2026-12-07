@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/mTopBar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <ImageView android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24.0dp" android:src="@drawable/icon_healthwanring1" />
+    <TextView android:textSize="18.0sp" android:textColor="#ff000000" android:id="@id/tv1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="20.0dp" android:layout_marginTop="55.0dp" android:text="@string/tip_21_0720_08" />
+    <TextView android:textSize="13.0sp" android:textColor="#ff666666" android:id="@id/tv2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="20.0dp" android:layout_marginTop="18.0dp" android:layout_marginRight="20.0dp" android:text="@string/tip_21_0720_09" android:lineSpacingMultiplier="1.5" />
+    <View android:layout_width="1.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    <TextView android:textSize="18.0sp" android:textColor="#ffffffff" android:gravity="center" android:id="@id/tv_experience" android:background="@drawable/shape_1890ff_r25" android:paddingTop="15.0dp" android:paddingBottom="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="25.0dp" android:layout_marginRight="25.0dp" android:text="@string/tip_21_0720_10" />
+    <TextView android:textSize="12.0sp" android:textColor="#ff666666" android:layout_gravity="center" android:id="@id/tv_openCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:layout_marginBottom="55.0dp" android:text="已有3827035个家庭开通此服务" />
+</LinearLayout>

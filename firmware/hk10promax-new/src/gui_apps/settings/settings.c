@@ -16,26 +16,23 @@
 #include "littlevgl2rtt.h"
 #include "custom_trans_anim.h"
 #include "flashdb/fdb.h"
+#include "utils/settings_ui.h"
+#include "utils/battery_status.h"
+#include "utils/screen_manager.h"
 
 LV_IMG_DECLARE(img_settings);
+
 static const lv_font_t *settings_font(uint16_t size)
 {
-    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Medium", size);
-    return font ? font : LV_FONT_DEFAULT;
+    return sui_font(size);
 }
 
 static const lv_font_t *settings_bold_font(uint16_t size)
 {
-    const lv_font_t *font = lvsf_get_font_by_name("SF_Pro_Display_Black", size);
-    return font ? font : settings_font(size);
+    return sui_bold_font(size);
 }
 
 #define APP_ID "Settings"
-#define SETTINGS_BG 0x000000
-#define SETTINGS_CARD 0x222326
-#define SETTINGS_TEXT 0xF3F3F5
-#define SETTINGS_MUTED 0x9A9BA0
-#define SETTINGS_ACCENT 0x1688F8
 
 enum
 {
@@ -49,9 +46,11 @@ enum
 
 static rt_device_t settings_lcd;
 static lv_timer_t *settings_clock_timer;
+static lv_timer_t *settings_battery_timer;
 static lv_obj_t *settings_content;
 static lv_obj_t *settings_header_title;
 static lv_obj_t *settings_back_button;
+static lv_obj_t *settings_battery_row;
 static int settings_current_page;
 static int settings_page_history[8];
 static uint8_t settings_page_history_count;
@@ -59,6 +58,17 @@ static lv_point_t settings_gesture_start;
 static bool settings_gesture_tracking;
 static bool settings_gesture_consumed;
 static int settings_24_hour = 1;
+
+static const char *const settings_timeout_labels[] =
+{
+    "5 seconds", "10 seconds", "15 seconds", "30 seconds",
+    "1 minute", "2 minutes", "5 minutes", "Never"
+};
+
+static const int settings_timeout_values[] =
+{
+    5, 10, 15, 30, 60, 120, 300, 0
+};
 
 static void settings_show_page(int page);
 static void settings_navigate_to_page(int page);
@@ -118,60 +128,42 @@ static void settings_animate_in(lv_obj_t *obj)
     lv_anim_start(&anim);
 }
 
-static lv_obj_t *settings_card(lv_obj_t *parent, lv_coord_t height)
+static void settings_battery_update(void)
 {
-    lv_obj_t *card = lv_obj_create(parent);
-    lv_obj_set_width(card, LV_PCT(100));
-    lv_obj_set_height(card, height);
-    lv_obj_set_style_bg_color(card, lv_color_hex(SETTINGS_CARD), 0);
-    lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(card, 0, 0);
-    lv_obj_set_style_radius(card, 18, 0);
-    lv_obj_set_style_pad_all(card, 12, 0);
-    lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
-    return card;
-}
+    if (!settings_battery_row)
+        return;
 
-static void settings_battery_text(char *text, size_t capacity)
-{
-    rt_device_t device = rt_device_find("bat1");
-    if (!device)
+    battery_status_t status;
+    if (!battery_status_get(&status) || !status.valid)
     {
-        snprintf(text, capacity, "Unavailable");
+        sui_info_row_set_value(settings_battery_row, "Unavailable");
+        sui_info_row_set_subtitle(settings_battery_row, "No battery sample");
         return;
     }
 
-    const rt_uint8_t channel = BSP_BATTERY_DETECT_ADC_CHANNEL;
-    if (rt_adc_enable((rt_adc_device_t)device, channel) != RT_EOK)
-    {
-        snprintf(text, capacity, "Unavailable");
-        return;
-    }
-
-    rt_uint32_t sample = rt_adc_read((rt_adc_device_t)device, channel);
-    rt_adc_disable((rt_adc_device_t)device, channel);
-
-    /* SiFli rt_adc_read() returns 0.1 mV units on the VBAT channel. */
-    if (sample < 25000 || sample > 50000)
-        snprintf(text, capacity, "Unavailable");
-    else
-        snprintf(text, capacity, "%.2f V", sample / 10000.0f);
+    char value[8];
+    char subtitle[48];
+    const char *state = status.charging ? "Charging" :
+                        status.full ? "Charged" :
+                        status.usb_connected ? "Connected" : "On battery";
+    snprintf(value, sizeof(value), "%u%%", status.percent);
+    snprintf(subtitle, sizeof(subtitle), "%s - %.2f V", state,
+             status.voltage_0p1mv / 10000.0f);
+    sui_info_row_set_value(settings_battery_row, value);
+    sui_info_row_set_subtitle(settings_battery_row, subtitle);
 }
 
-static void settings_label(lv_obj_t *parent, const char *text, lv_coord_t x, lv_coord_t y,
-                           const lv_font_t *font, uint32_t color)
+static void settings_battery_timer_cb(lv_timer_t *timer)
 {
-    lv_obj_t *label = lv_label_create(parent);
-    lv_label_set_text(label, text);
-    lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
-    lv_obj_set_style_text_font(label, font, 0);
-    lv_obj_set_pos(label, x, y);
+    (void)timer;
+    if (settings_current_page == SETTINGS_PAGE_HOME)
+        settings_battery_update();
 }
 
-static void settings_switch_event(lv_event_t *e)
+static void settings_switch_cb(bool checked, void *user_data)
 {
-    lv_obj_t *sw = lv_event_get_target(e);
-    settings_24_hour = lv_obj_has_state(sw, LV_STATE_CHECKED) ? 1 : 0;
+    (void)user_data;
+    settings_24_hour = checked ? 1 : 0;
     kv_set_int("time_format_24h", settings_24_hour);
     settings_clock_update(settings_clock_timer);
 }
@@ -188,6 +180,14 @@ static void settings_brightness_event(lv_event_t *e)
         snprintf(text, sizeof(text), "%d%%", value);
         lv_label_set_text(value_label, text);
     }
+}
+
+static void settings_timeout_cb(int index, void *user_data)
+{
+    (void)user_data;
+    if (index < 0 || index >= (int)(sizeof(settings_timeout_values) / sizeof(settings_timeout_values[0])))
+        return;
+    screen_manager_set_timeout_s(settings_timeout_values[index]);
 }
 
 static void settings_open_page(lv_event_t *e)
@@ -251,29 +251,6 @@ static void settings_navigate_to_page(int page)
 
 static void settings_add_menu_row(const char *title, const char *subtitle, int page, uint32_t accent)
 {
-    (void)subtitle;
-    lv_obj_t *row = lv_btn_create(settings_content);
-    lv_obj_set_width(row, LV_PCT(100));
-    lv_obj_set_height(row, 88);
-    lv_obj_set_style_bg_color(row, lv_color_hex(SETTINGS_CARD), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_bg_color(row, lv_color_hex(0x303238), LV_PART_MAIN | LV_STATE_PRESSED);
-    lv_obj_set_style_radius(row, 18, LV_PART_MAIN);
-    lv_obj_set_style_border_width(row, 0, LV_PART_MAIN);
-    lv_obj_set_style_shadow_width(row, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(row, 0, LV_PART_MAIN);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
-    lv_obj_add_event_cb(row, settings_open_page, LV_EVENT_CLICKED, (void *)(rt_ubase_t)page);
-
-    lv_obj_t *icon = lv_obj_create(row);
-    lv_obj_set_size(icon, 48, 48);
-    lv_obj_set_style_radius(icon, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(icon, lv_color_hex(accent), 0);
-    lv_obj_set_style_bg_opa(icon, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(icon, 0, 0);
-    lv_obj_align(icon, LV_ALIGN_LEFT_MID, 14, 0);
-    lv_obj_clear_flag(icon, LV_OBJ_FLAG_SCROLLABLE);
-
     const char *symbol = "•";
     switch (page)
     {
@@ -284,55 +261,88 @@ static void settings_add_menu_row(const char *title, const char *subtitle, int p
     case SETTINGS_PAGE_ABOUT: symbol = "i"; break;
     default: break;
     }
-    lv_obj_t *glyph = lv_label_create(icon);
-    lv_label_set_text(glyph, symbol);
-    lv_obj_set_style_text_color(glyph, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_font(glyph, settings_bold_font(16), 0);
-    lv_obj_center(glyph);
 
-    lv_obj_t *name = lv_label_create(row);
-    lv_label_set_text(name, title);
-    lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-    lv_obj_set_style_text_font(name, settings_bold_font(20), 0);
-    lv_obj_align(name, LV_ALIGN_LEFT_MID, 72, 0);
-
-    lv_obj_t *chevron = lv_label_create(row);
-    lv_label_set_text(chevron, LV_SYMBOL_RIGHT);
-    lv_obj_set_style_text_color(chevron, lv_color_hex(0x77787D), 0);
-    lv_obj_set_style_text_font(chevron, &lv_font_montserrat_16, 0);
-    lv_obj_align(chevron, LV_ALIGN_RIGHT_MID, -14, 0);
-
+    lv_obj_t *row = sui_menu_row(settings_content, title, subtitle, symbol, accent, 84);
+    if (!row) return;
+    lv_obj_add_event_cb(row, settings_open_page, LV_EVENT_CLICKED, (void *)(rt_ubase_t)page);
     settings_animate_in(row);
 }
 
-static void settings_add_section(const char *text)
+static lv_obj_t *settings_add_info(const char *title, const char *subtitle,
+                                   const char *value, lv_coord_t height)
 {
-    lv_obj_t *label = lv_label_create(settings_content);
-    lv_label_set_text(label, text);
-    lv_obj_set_style_text_color(label, lv_color_hex(SETTINGS_MUTED), 0);
-    lv_obj_set_style_text_font(label, settings_font(12), 0);
-    lv_obj_set_style_text_letter_space(label, 1, 0);
-    lv_obj_set_width(label, LV_PCT(100));
+    lv_obj_t *row = sui_info_row(settings_content, title, subtitle, value,
+                                 height > 0 ? height : 68);
+    if (row)
+        settings_animate_in(row);
+    return row;
 }
 
-static void settings_add_info(const char *title, const char *value, lv_coord_t height)
+static void settings_display_page(void)
 {
-    lv_obj_t *row = settings_card(settings_content, height > 0 ? height : 68);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
-    settings_label(row, title, 0, 0, settings_bold_font(16), SETTINGS_TEXT);
+    int brightness = kv_get_int("lcd_brightness", 100);
+    if (brightness < 10 || brightness > 100) brightness = 100;
 
-    lv_obj_t *detail = lv_label_create(row);
-    lv_label_set_text(detail, value);
-    lv_obj_set_style_text_color(detail, lv_color_hex(SETTINGS_MUTED), 0);
-    lv_obj_set_style_text_font(detail, settings_font(16), 0);
-    lv_obj_align(detail, LV_ALIGN_RIGHT_MID, 0, 0);
-    settings_animate_in(row);
+    lv_obj_t *card = sui_card(settings_content, 124);
+    lv_obj_t *name = lv_label_create(card);
+    lv_label_set_text(name, "Brightness");
+    lv_obj_set_style_text_color(name, lv_color_hex(sui_theme()->text), 0);
+    lv_obj_set_style_text_font(name, settings_bold_font(16), 0);
+    lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, 0);
+
+    lv_obj_t *value = lv_label_create(card);
+    char text[8];
+    snprintf(text, sizeof(text), "%d%%", brightness);
+    lv_label_set_text(value, text);
+    lv_obj_set_style_text_color(value, lv_color_hex(sui_theme()->accent), 0);
+    lv_obj_set_style_text_font(value, settings_font(14), 0);
+    lv_obj_align(value, LV_ALIGN_TOP_RIGHT, 0, 0);
+
+    lv_obj_t *slider = sui_slider_create(card, 10, 100, brightness);
+    lv_obj_align(slider, LV_ALIGN_BOTTOM_MID, 0, 0);
+    lv_obj_add_event_cb(slider, settings_brightness_event, LV_EVENT_VALUE_CHANGED, value);
+    lv_obj_add_event_cb(slider, settings_brightness_event, LV_EVENT_RELEASED, value);
+    settings_animate_in(card);
+
+    lv_obj_t *timeout_card = sui_card(settings_content, 180);
+    lv_obj_t *timeout_name = lv_label_create(timeout_card);
+    lv_label_set_text(timeout_name, "Screen Timeout");
+    lv_obj_set_style_text_color(timeout_name, lv_color_hex(sui_theme()->text), 0);
+    lv_obj_set_style_text_font(timeout_name, settings_bold_font(16), 0);
+    lv_obj_align(timeout_name, LV_ALIGN_TOP_LEFT, 0, 0);
+
+    int current = screen_manager_get_timeout_s();
+    int index = 1;
+    for (int i = 0; i < (int)(sizeof(settings_timeout_values) / sizeof(settings_timeout_values[0])); ++i)
+    {
+        if (settings_timeout_values[i] == current)
+        {
+            index = i;
+            break;
+        }
+    }
+
+    lv_obj_t *picker = sui_picker_create(timeout_card, settings_timeout_labels,
+                                         sizeof(settings_timeout_labels) / sizeof(settings_timeout_labels[0]),
+                                         index, settings_timeout_cb, NULL);
+    if (picker)
+        lv_obj_align(picker, LV_ALIGN_TOP_MID, 0, 30);
+
+    lv_obj_t *hint = lv_label_create(timeout_card);
+    lv_label_set_text(hint, "Turns off after inactivity. Touch to wake.");
+    lv_obj_set_style_text_color(hint, lv_color_hex(sui_theme()->muted), 0);
+    lv_obj_set_style_text_font(hint, settings_font(12), 0);
+    lv_obj_set_width(hint, LV_PCT(100));
+    lv_label_set_long_mode(hint, LV_LABEL_LONG_WRAP);
+    lv_obj_align(hint, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+    settings_animate_in(timeout_card);
 }
 
 static void settings_show_page(int page)
 {
     if (!settings_content) return;
     settings_current_page = page;
+    settings_battery_row = NULL;
     lv_obj_clean(settings_content);
 
     if (settings_back_button)
@@ -355,78 +365,40 @@ static void settings_show_page(int page)
     }
     lv_label_set_text(settings_header_title, title);
     lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID,
-                  page == SETTINGS_PAGE_HOME ? 0 : 78, 0);
+                 page == SETTINGS_PAGE_HOME ? 0 : 78, 0);
 
     if (page == SETTINGS_PAGE_HOME)
     {
-        char battery[20];
-        settings_battery_text(battery, sizeof(battery));
-        settings_add_info("Battery", battery, 76);
-        settings_add_menu_row("General", RT_NULL, SETTINGS_PAGE_GENERAL, 0x8E8E93);
-        settings_add_menu_row("Display", RT_NULL, SETTINGS_PAGE_DISPLAY, 0xA45BE0);
-        settings_add_menu_row("Time Format", RT_NULL, SETTINGS_PAGE_TIME, 0x1688F8);
-        settings_add_menu_row("Storage", RT_NULL, SETTINGS_PAGE_STORAGE, 0x30C78A);
-        settings_add_menu_row("About", RT_NULL, SETTINGS_PAGE_ABOUT, 0xF0A33A);
+        settings_battery_row = settings_add_info("Battery", "Reading...", "--%", 84);
+        settings_battery_update();
+        settings_add_menu_row("General", NULL, SETTINGS_PAGE_GENERAL, 0x8E8E93);
+        settings_add_menu_row("Display", NULL, SETTINGS_PAGE_DISPLAY, 0xA45BE0);
+        settings_add_menu_row("Time Format", NULL, SETTINGS_PAGE_TIME, 0x1688F8);
+        settings_add_menu_row("Storage", NULL, SETTINGS_PAGE_STORAGE, 0x30C78A);
+        settings_add_menu_row("About", NULL, SETTINGS_PAGE_ABOUT, 0xF0A33A);
     }
     else if (page == SETTINGS_PAGE_GENERAL)
     {
-        settings_add_info("Model", "HK 10 Pro Max+", 76);
-        settings_add_info("Platform", "SiFli SF32LB525", 76);
-        settings_add_menu_row("Time Format", RT_NULL, SETTINGS_PAGE_TIME, 0x1688F8);
+        settings_add_info("Model", NULL, "HK 10 Pro Max+", 76);
+        settings_add_info("Platform", NULL, "SiFli SF32LB525", 76);
+        settings_add_menu_row("Time Format", NULL, SETTINGS_PAGE_TIME, 0x1688F8);
     }
     else if (page == SETTINGS_PAGE_DISPLAY)
     {
-        int brightness = kv_get_int("lcd_brightness", 100);
-        if (brightness < 10 || brightness > 100) brightness = 100;
-        lv_obj_t *card = settings_card(settings_content, 112);
-        lv_obj_add_flag(card, LV_OBJ_FLAG_EVENT_BUBBLE);
-        lv_obj_t *name = lv_label_create(card);
-        lv_label_set_text(name, "Brightness");
-        lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-        lv_obj_set_style_text_font(name, settings_font(16), 0);
-        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, 0);
-
-        lv_obj_t *value = lv_label_create(card);
-        char text[8];
-        snprintf(text, sizeof(text), "%d%%", brightness);
-        lv_label_set_text(value, text);
-        lv_obj_set_style_text_color(value, lv_color_hex(SETTINGS_MUTED), 0);
-        lv_obj_set_style_text_font(value, settings_font(14), 0);
-        lv_obj_align(value, LV_ALIGN_TOP_RIGHT, 0, 0);
-
-        lv_obj_t *slider = lv_slider_create(card);
-        lv_obj_add_flag(slider, LV_OBJ_FLAG_EVENT_BUBBLE);
-        lv_obj_set_width(slider, LV_PCT(100));
-        lv_obj_align(slider, LV_ALIGN_BOTTOM_MID, 0, -3);
-        lv_slider_set_range(slider, 10, 100);
-        lv_slider_set_value(slider, brightness, LV_ANIM_OFF);
-        lv_obj_set_style_bg_color(slider, lv_color_hex(0x353840), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(slider, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(slider, lv_color_hex(SETTINGS_ACCENT), LV_PART_INDICATOR);
-        lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
-        lv_obj_set_style_bg_color(slider, lv_color_hex(SETTINGS_TEXT), LV_PART_KNOB);
-        lv_obj_set_style_pad_all(slider, 3, LV_PART_KNOB);
-        lv_obj_add_event_cb(slider, settings_brightness_event, LV_EVENT_VALUE_CHANGED, value);
-        lv_obj_add_event_cb(slider, settings_brightness_event, LV_EVENT_RELEASED, value);
-        settings_animate_in(card);
+        settings_display_page();
     }
     else if (page == SETTINGS_PAGE_TIME)
     {
-        lv_obj_t *card = settings_card(settings_content, 78);
-        lv_obj_add_flag(card, LV_OBJ_FLAG_EVENT_BUBBLE);
+        lv_obj_t *card = sui_card(settings_content, 84);
         lv_obj_t *name = lv_label_create(card);
         lv_label_set_text(name, "24-hour clock");
-        lv_obj_set_style_text_color(name, lv_color_hex(SETTINGS_TEXT), 0);
-        lv_obj_set_style_text_font(name, settings_font(16), 0);
+        lv_obj_set_style_text_color(name, lv_color_hex(sui_theme()->text), 0);
+        lv_obj_set_style_text_font(name, settings_bold_font(16), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
 
-        lv_obj_t *sw = lv_switch_create(card);
-        lv_obj_add_flag(sw, LV_OBJ_FLAG_EVENT_BUBBLE);
-        lv_obj_set_style_anim_time(sw, 160, LV_PART_MAIN);
-        lv_obj_align(sw, LV_ALIGN_RIGHT_MID, 0, 0);
-        if (settings_24_hour) lv_obj_add_state(sw, LV_STATE_CHECKED);
-        lv_obj_add_event_cb(sw, settings_switch_event, LV_EVENT_VALUE_CHANGED, NULL);
+        lv_obj_t *sw = sui_toggle_create(card, settings_24_hour, settings_switch_cb, NULL);
+        if (sw)
+            lv_obj_align(sw, LV_ALIGN_RIGHT_MID, 0, 0);
         settings_animate_in(card);
     }
     else if (page == SETTINGS_PAGE_STORAGE)
@@ -434,19 +406,19 @@ static void settings_show_page(int page)
         rt_uint32_t total = 0, used = 0, max_used = 0;
         char info[64];
         rt_memory_info(&total, &used, &max_used);
-        snprintf(info, sizeof(info), "%lu KB used", (unsigned long)(used / 1024));
-        settings_add_info("Memory in use", info, 76);
-        snprintf(info, sizeof(info), "%lu KB total", (unsigned long)(total / 1024));
-        settings_add_info("Available memory", info, 76);
-        snprintf(info, sizeof(info), "%lu KB peak", (unsigned long)(max_used / 1024));
-        settings_add_info("Peak usage", info, 76);
+        snprintf(info, sizeof(info), "%lu KB", (unsigned long)(used / 1024));
+        settings_add_info("Memory in use", NULL, info, 76);
+        snprintf(info, sizeof(info), "%lu KB", (unsigned long)(total / 1024));
+        settings_add_info("Available memory", NULL, info, 76);
+        snprintf(info, sizeof(info), "%lu KB", (unsigned long)(max_used / 1024));
+        settings_add_info("Peak usage", NULL, info, 76);
     }
     else if (page == SETTINGS_PAGE_ABOUT)
     {
-        settings_add_info("Plum Watch", "Custom watch firmware", 76);
-        settings_add_info("Creator", "Doruk Çavdar", 76);
-        settings_add_info("Device", "HK 10 Pro Max+", 76);
-        settings_add_info("Chipset", "SiFli SF32LB525 family", 76);
+        settings_add_info("Plum Watch", "Custom firmware", "PlumOS", 76);
+        settings_add_info("Creator", NULL, "Doruk Çavdar", 76);
+        settings_add_info("Device", NULL, "HK 10 Pro Max+", 76);
+        settings_add_info("Chipset", NULL, "SiFli SF32LB525", 76);
     }
 
     lv_obj_scroll_to_y(settings_content, 0, LV_ANIM_OFF);
@@ -454,12 +426,13 @@ static void settings_show_page(int page)
 
 static void settings_ui_init(lv_obj_t *parent)
 {
+    sui_init();
     settings_lcd = rt_device_find("lcd");
     settings_24_hour = kv_get_int("time_format_24h", 1) ? 1 : 0;
 
     lv_obj_t *root = lv_obj_create(parent);
     lv_obj_set_size(root, LV_HOR_RES_MAX, LV_VER_RES_MAX);
-    lv_obj_set_style_bg_color(root, lv_color_hex(SETTINGS_BG), 0);
+    lv_obj_set_style_bg_color(root, lv_color_hex(sui_theme()->bg), 0);
     lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(root, 0, 0);
     lv_obj_set_style_radius(root, 42, 0);
@@ -479,29 +452,29 @@ static void settings_ui_init(lv_obj_t *parent)
 
     settings_back_button = lv_btn_create(header);
     lv_obj_set_size(settings_back_button, 64, 64);
-    lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(SETTINGS_CARD), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(sui_theme()->card), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(settings_back_button, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_radius(settings_back_button, LV_RADIUS_CIRCLE, LV_PART_MAIN);
-    lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(0x303238), LV_PART_MAIN | LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(settings_back_button, lv_color_hex(sui_theme()->card_pressed), LV_PART_MAIN | LV_STATE_PRESSED);
     lv_obj_set_style_shadow_width(settings_back_button, 0, LV_PART_MAIN);
     lv_obj_set_style_border_width(settings_back_button, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(settings_back_button, 0, LV_PART_MAIN);
     lv_obj_add_event_cb(settings_back_button, settings_back_event, LV_EVENT_CLICKED, NULL);
     lv_obj_t *back = lv_label_create(settings_back_button);
     lv_label_set_text(back, LV_SYMBOL_LEFT);
-    lv_obj_set_style_text_color(back, lv_color_hex(SETTINGS_ACCENT), 0);
-    lv_obj_set_style_text_font(back, settings_bold_font(20), 0);
+    lv_obj_set_style_text_color(back, lv_color_hex(sui_theme()->accent), 0);
+    lv_obj_set_style_text_font(back, &lv_font_montserrat_20, 0);
     lv_obj_center(back);
     lv_obj_add_flag(settings_back_button, LV_OBJ_FLAG_HIDDEN);
 
     settings_header_title = lv_label_create(header);
     lv_label_set_text(settings_header_title, "Settings");
-    lv_obj_set_style_text_color(settings_header_title, lv_color_hex(SETTINGS_ACCENT), 0);
+    lv_obj_set_style_text_color(settings_header_title, lv_color_hex(sui_theme()->accent), 0);
     lv_obj_set_style_text_font(settings_header_title, settings_bold_font(20), 0);
     lv_obj_align(settings_header_title, LV_ALIGN_LEFT_MID, 78, 0);
 
     lv_obj_t *clock = lv_label_create(header);
-    lv_obj_set_style_text_color(clock, lv_color_hex(SETTINGS_TEXT), 0);
+    lv_obj_set_style_text_color(clock, lv_color_hex(sui_theme()->text), 0);
     lv_obj_set_style_text_font(clock, settings_font(14), 0);
     lv_obj_align(clock, LV_ALIGN_RIGHT_MID, 0, 0);
     if (settings_clock_timer) lv_timer_del(settings_clock_timer);
@@ -523,6 +496,9 @@ static void settings_ui_init(lv_obj_t *parent)
     lv_obj_set_scroll_dir(settings_content, LV_DIR_VER);
     lv_obj_align(settings_content, LV_ALIGN_BOTTOM_MID, 0, 0);
 
+    if (settings_battery_timer) lv_timer_del(settings_battery_timer);
+    settings_battery_timer = lv_timer_create(settings_battery_timer_cb, 3000, NULL);
+
     settings_show_page(SETTINGS_PAGE_HOME);
     settings_apply_brightness(kv_get_int("lcd_brightness", 100), false);
 }
@@ -532,6 +508,7 @@ static void on_start(void)
     /* Settings handles edge-back itself, one page at a time. */
     lvsf_gesture_disable();
     settings_content = RT_NULL;
+    settings_battery_row = RT_NULL;
     settings_page_history_count = 0;
     settings_gesture_tracking = false;
     settings_gesture_consumed = false;
@@ -566,9 +543,15 @@ static void msg_handler(gui_app_msg_type_t msg, void *param)
             lv_timer_del(settings_clock_timer);
             settings_clock_timer = NULL;
         }
+        if (settings_battery_timer)
+        {
+            lv_timer_del(settings_battery_timer);
+            settings_battery_timer = NULL;
+        }
         lvsf_gesture_enable();
         settings_lcd = RT_NULL;
         settings_content = RT_NULL;
+        settings_battery_row = RT_NULL;
         settings_back_button = RT_NULL;
         settings_header_title = RT_NULL;
     }

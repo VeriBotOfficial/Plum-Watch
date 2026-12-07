@@ -723,14 +723,9 @@ static void icon_event_callback(lv_event_t *e)
         char *cmd = (char *)lv_obj_get_user_data(obj);
         if (cmd)
         {
-            lv_area_t icon_coords;
-            lv_point_t pivot;
-            lv_obj_get_coords(obj, &icon_coords);
-            pivot.x = (icon_coords.x1 + icon_coords.x2) / 2;
-            pivot.y = (icon_coords.y1 + icon_coords.y2) / 2;
-
+            app_mainmenu_icons_transform(true);
             app_mainmenu_ctx.anim_obj = NULL;
-            cust_trans_anim_config(CUST_ANIM_TYPE_3, &pivot);
+            cust_trans_anim_config(CUST_ANIM_TYPE_3, obj, NULL, true);
             gui_app_run(cmd);
         }
     }
@@ -871,14 +866,7 @@ static void page_event_callback(lv_event_t *e)
 
             if (cmd)
             {
-                /* Calculate icon screen position to set transition pivot for WatchOS animation */
-                lv_area_t icon_coords;
-                lv_obj_get_coords(app_mainmenu_ctx.anim_obj, &icon_coords);
-                lv_point_t pivot;
-                pivot.x = (icon_coords.x1 + icon_coords.x2) / 2;
-                pivot.y = (icon_coords.y1 + icon_coords.y2) / 2;
-
-                cust_trans_anim_config(CUST_ANIM_TYPE_3, &pivot);
+                cust_trans_anim_config(CUST_ANIM_TYPE_3, app_mainmenu_ctx.anim_obj, NULL, true);
                 gui_app_run(cmd);
             }
 
@@ -1156,7 +1144,7 @@ static app_mainmenu_item_t *new_app_item(char *name, const lv_img_dsc_t *icon,
 static void on_start(void)
 {
     lvsf_gesture_disable();
-    cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
+    cust_trans_anim_page_ready();
     uint16_t max_icons;
 
     memset(&app_mainmenu_ctx, 0, sizeof(app_mainmenu_ctx));

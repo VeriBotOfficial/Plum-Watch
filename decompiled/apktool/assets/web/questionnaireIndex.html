@@ -1,0 +1,755 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>问卷调查</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0,user-scalable=no" />
+    <meta http-equiv="Cache-Control" content="max-age=0" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+    <meta name="x5-orientation" content="portrait">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang-SC-Regular", "Microsoft YaHei";
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        li {
+            list-style: none
+        }
+
+        img {
+            vertical-align: top;
+            border: none
+        }
+
+        /* 清除内外边距 */
+        body,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        p,
+        blockquote,
+        /* structural elements 结构元素 */
+        dl,
+        dt,
+        dd,
+        ul,
+        ol,
+        li,
+        /* list elements 列表元素 */
+        pre,
+        /* text formatting elements 文本格式元素 */
+        fieldset,
+        button,
+        input,
+        textarea,
+        /* form elements 表单元素 */
+        th,
+        td {
+            /* table elements 表格元素 */
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 重置列表元素 */
+        ul,
+        ol {
+            list-style: none;
+        }
+
+        /* 重置文本格式元素 */
+        a {
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        button {
+            border: none;
+            background: none;
+            list-style: none;
+            list-style-type: none;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #f6f9fe;
+            /*overflow-x: hidden;*/
+        }
+
+        input::-webkit-input-placeholder,
+        select::-webkit-input-placeholder {
+            /* placeholder颜色  */
+            color: #ccc;
+            /* placeholder字体大小  */
+            font-size: 14px;
+            /* placeholder位置  */
+            text-align: left;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none !important;
+            border: none !important;
+        }
+
+        #gxqy {
+            cursor: pointer;
+            width: 90%;
+            margin: 0 5%;
+            padding-bottom: 50px;
+        }
+
+        #gxqy .big-title {
+            background: #00bbff;
+            text-align: center;
+            font-size: 18px;
+            color: #fff;
+            font-weight: bold;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #00aaff;
+            border-radius: 6px;
+        }
+
+        #gxqy .company {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        #gxqy .company div {
+            height: 36px;
+            line-height: 36px;
+        }
+
+        #gxqy .company span {
+            font-size: 14px;
+            color: #666;
+            display: inline-block;
+        }
+
+        #gxqy .company span i {
+            color: #ff6666;
+            padding-right: 3px;
+            font-style: normal;
+        }
+
+        #gxqy .company input,
+        #gxqy .company select {
+            height: 36px;
+            line-height: 36px;
+            border: none;
+            background: none;
+            font-size: 13px;
+            color: #333;
+            display: inline-block;
+            float: right;
+            -webkit-appearance: none;
+            text-align: left;
+        }
+
+        .zongti-rule .title {
+            padding: 10px;
+            background: #fff;
+            color: #00aaff;
+            border: 1px solid #00aaff;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 20px;
+            text-indent: 2em;
+        }
+
+        .zongti-rule .biaoge,
+        .zscq .biaoge {
+            border: 1px solid #eee;
+            border-radius: 6px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .zongti-rule .biaoge ul li {
+            float: left;
+            text-align: center;
+            font-size: 12px;
+            height: 30px;
+            line-height: 30px;
+            border-right: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .zongti-rule .biaoge ul li:nth-child(1),
+        .zscq .biaoge ul li:nth-child(1) {
+            width: 20%;
+        }
+
+        .zongti-rule .biaoge ul li:nth-child(2),
+        .zscq .biaoge ul li:nth-child(2) {
+            width: 60%;
+        }
+
+        .zongti-rule .biaoge ul li:nth-child(3),
+        .zscq .biaoge ul li:nth-child(3) {
+            width: 20%;
+            border-right: none;
+        }
+
+        .zongti-rule .biaoge ul:first-child li,
+        .zscq .biaoge ul:first-child li {
+            color: #00aaff;
+            font-size: 13px;
+        }
+
+        .zongti-rule .biaoge ul:last-child li,
+        .zscq .biaoge ul:last-child li {
+            border-bottom: none;
+        }
+
+        .zscq .title,
+        .yjkf .title,
+        .kjcg .title,
+        .qycz .title {
+            background: #fff;
+            border: 1px solid #00aaff;
+            border-radius: 6px;
+            color: #00aaff;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .zscq .fu-title,
+        .yjkf .fu-title,
+        .kjcg .fu-title,
+        .qycz .fu-title {
+            font-size: 13px;
+            line-height: 20px;
+            color: #666;
+            padding-bottom: 10px;
+        }
+
+        .zscq .xiao-title {
+            font-size: 12px;
+            color: #00bbff;
+            text-indent: 2em;
+            line-height: 18px;
+            padding-bottom: 10px;
+        }
+
+        .zscq .biaoge ul li {
+            padding: 0 5px 0 0;
+            float: left;
+            text-align: center;
+            font-size: 12px;
+            line-height: 30px;
+            border-right: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .zscq .biaoge ul li:nth-child(2) {
+            padding: 0 5px;
+        }
+
+        .zscq .biaoge ul:nth-child(3) li {
+            /*height: 45px;*/
+            line-height: 20px;
+            padding: 5px 5px;
+        }
+
+        .zscq .biaoge ul:nth-child(3) li:first-child,
+        .zscq .biaoge ul:nth-child(3) li:last-child {
+            /*height: 50px;*/
+            line-height: 50px;
+            padding: 0 5px 0 0;
+        }
+
+        .zscq .biaoge ul:nth-child(6) li {
+            /*height: 65px;*/
+            line-height: 20px;
+            padding: 5px 5px 0;
+        }
+
+        .zscq .biaoge ul:nth-child(6) li:first-child,
+        .zscq .biaoge ul:nth-child(6) li:last-child {
+            /*height: 70px;*/
+            line-height: 70px;
+            padding: 0 5px 0 0;
+        }
+
+        .zscq .zscq01 .title,
+        .yjkf .yjkf01 .title,
+        .kjcg .kjcg01 .title,
+        .qycz .qycz01 .title {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+
+        .zscq .zscq01 .title-fu {
+            color: #333;
+            font-size: 15px;
+            font-weight: bold;
+            padding: 12px 0 12px 0;
+            line-height: 24px;
+        }
+        .zscq .zscq01 .title-fu a{
+            color: #ff4444 !important;
+            font-size: 13px !important;
+        }
+        .zscq .zscq01 .title-fu:first-child{
+            padding-top: 20px;
+        }
+
+        .choose div {
+           width:100%;
+            line-height: 22px;
+            font-size: 13px;
+            color: #333;
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .choose div input[type=checkbox],
+        .choose div input[type=radio] {
+            display: inline-block;
+            width: 19px;
+            height: 19px;
+            cursor: pointer;
+            position: absolute;
+            top: 2px;
+            left: 8px;
+            border: 1px solid #ccc;
+            background: #fff;
+        }
+
+        .choose div input[type=checkbox]:checked,
+        .choose div input[type=radio]:checked {
+            border: 1px solid #00aaff;
+            background: #00bbff;
+        }
+
+        .choose div span {
+            padding-left: 40px;
+            display: block;
+        }
+
+        .zscq .zscq01 .jiedu {
+            font-size: 11px;
+            color: #666;
+            line-height: 18px;
+            padding-left: 8px;
+        }
+
+        .zscq .zscq01 .title-fu.last-title-fu {
+            padding-left: 8px;
+        }
+
+        .yjkf .fu-title,
+        .kjcg .fu-title {
+            padding-bottom: 0;
+        }
+
+        .yjkf .yjkf01 .title {
+            padding-bottom: 5px;
+        }
+
+        .kjcg .kjcg01 .title-fu {
+            color: #333;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 10px 0 5px 0;
+            line-height: 20px;
+        }
+
+        .qycz .biaoge {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+        }
+
+        .qycz .biaoge table {
+            display: table;
+            border-collapse: collapse;
+        }
+
+        .qycz .biaoge table tr td {
+            display: table-cell;
+            vertical-align: inherit;
+            border-collapse: collapse;
+            padding: 0;
+            margin: 0;
+            width: 14.27%;
+            text-align: center;
+            border-right: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 5px 0;
+            line-height: 18px;
+            font-size: 11px;
+        }
+
+        .qycz .biaoge table tr td:last-child {
+            border-right: none;
+        }
+
+        .qycz .biaoge table tr:last-child td,
+        .qycz .biaoge table tr:nth-child(2) td:nth-child(1),
+        .qycz .biaoge table tr:nth-child(6) td:nth-child(1) {
+            border-bottom: none;
+        }
+
+        .qycz .biaoge table tr:first-child td {
+            font-size: 12px;
+            color: #00aaff;
+        }
+
+        .qycz .qycz01 .title-fu {
+            color: #333;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 10px 0 5px 0;
+            line-height: 20px;
+        }
+
+        .qycz .qycz01 .biaoge {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .qycz .qycz01 .biaoge div.nian {
+            height: 36px;
+            line-height: 36px;
+        }
+
+        .qycz .qycz01 .biaoge div.nian span {
+            font-size: 13px;
+            color: #666;
+            display: inline-block;
+        }
+
+        .qycz .qycz01 .biaoge div.nian input {
+            height: 36px;
+            line-height: 36px;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #333;
+            display: inline-block;
+            float: right;
+            -webkit-appearance: none;
+        }
+
+        .qycz .qycz01 .jieshuo {
+            font-size: 11px;
+            color: #666;
+            line-height: 18px;
+            padding-top: 5px;
+        }
+
+        #textareaView1,
+        #textareaView2 {
+            width: 92%;
+            height: 100px;
+            border: 0.5px solid rgb(0,0,0,.2);
+            border-radius: 15px;
+            outline: none;
+            padding: 4%;
+            font-size: 14px;
+            color: #333;
+            resize: none;
+        }
+        #submit {
+            width: 100%;
+            margin: 20 auto 20px;
+            display: block;
+            height: 50px;
+            line-height: 50px;
+            border: 1px solid rgba(0, 0, 0, .1);
+            box-sizing: border-box;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 16px;
+            background: #1890FF;
+        }
+
+        #tishi {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 12px;
+            line-height: 20px;
+        }
+
+        #tishi .weice {
+            color: #77dbff;
+        }
+
+        #tishi .yice .score {
+            font-size: 18px;
+            font-weight: bold;
+            padding-right: 3px;
+        }
+
+        #tishi .yice .hua {
+            font-size: 11px;
+        }
+
+        #tishi .yice .yes {
+            color: #00aaff;
+        }
+
+        #tishi .yice .no {
+            color: #ff6666;
+        }
+
+        .company .city-main {
+            float: right;
+        }
+
+        .company #province,
+        .company #city,
+        #company-code,
+        .code-text {
+            float: left !important;
+        }
+
+        .code-main {
+            float: right;
+        }
+
+        .code-text {
+            background: #00bbff;
+            border-radius: 6px;
+            color: #fff;
+            padding: 0 12px;
+            float: right !important;
+            text-align: center;
+            height: 30px !important;
+            line-height: 30px !important;
+            margin-top: 3px;
+            border: 1px solid #00aaff;
+        }
+
+        .code-text.gray-bg {
+            background: #ccc;
+            border: 1px solid #bbb;
+        }
+
+
+
+
+        @media screen and (max-width: 374px) {}
+
+        @media screen and (min-width: 411px) {}
+
+        @media only screen and (device-width:375px) and (-webkit-device-pixel-ratio: 3) {}
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 大背景 -->
+    <div id="gxqy">
+
+        <div class="zscq">
+            
+            <div class="zscq01">
+
+                <div class="title-fu">1. 您的性别 [单选题]</div>
+                <div class="choose">
+                    <div><input type="radio" name="radio1" value="1" /><span>男</span></div>
+                    <div><input type="radio" name="radio1" value="2" /><span>女</span></div>
+                </div>
+
+                <div class="title-fu">2. 您觉得在使用智能手表时体验怎么样 [单选题] <a style="color:red"></a></div>
+                <div class="choose">
+                    <div><input type="radio" name="radio2" value="1" /><span>挺不错</span></div>
+                    <div><input type="radio" name="radio2" value="2" /><span>好一些</span></div>
+                    <div><input type="radio" name="radio2" value="3" /><span>差不多</span></div>
+                    <div><input type="radio" name="radio2" value="4" /><span>差一些</span></div>
+                    <div><input type="radio" name="radio2" value="5" /><span>差很多</span></div>
+                </div>
+                
+                <div class="title-fu"  >3. 您觉得智能手表在功能方面还需要增加哪些 [多选题] <a style="color:red">*（最多选择4项）</a></div>
+                <div class="choose" onclick="choicetest('checkbox1','4')">
+                    <div><input type="checkbox"  name="checkbox1" value="1" /><span>精准定位</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="2" /><span>一键呼叫</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="3" /><span>语音控制</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="4" /><span>家庭智能管理</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="5" /><span>日程提醒</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="6" /><span>公交车实时查询</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="7" /><span>运动轨迹</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="8" /><span>扫码支付</span></div>
+                    <div><input type="checkbox"  name="checkbox1" value="9" /><span>智能防丢</span></div>
+                </div>
+
+                <div class="title-fu">4. 您觉得在使用WearFitPro客户端时体验如何 [单选题] <a style="color:red"></a></div>
+                <div class="choose">
+                    <div><input type="radio" name="radio3" value="1" /><span>挺不错</span></div>
+                    <div><input type="radio" name="radio3" value="2" /><span>好一些</span></div>
+                    <div><input type="radio" name="radio3" value="3" /><span>差不多</span></div>
+                    <div><input type="radio" name="radio3" value="4" /><span>差一些</span></div>
+                    <div><input type="radio" name="radio3" value="5" /><span>差很多</span></div>
+                </div>
+
+                <div class="title-fu"  >5. 您觉得Wear Fit客户端还需要增加哪些功能 [多选题] <a style="color:red">*（最多选择4项）</a></div>
+                <div class="choose" onclick="choicetest('checkbox2','4')">
+                    <div><input type="checkbox"  name="checkbox2" value="1" /><span>增加更多睡眠、血压、心率、血养数据分析，并进行风险提示</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="2" /><span>健康专业知识</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="3" /><span>分享您的运动动态，结交新朋友</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="4" /><span>积分兑换好礼</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="5" /><span>健身视频课程</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="6" /><span>扫码乘坐公共交通</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="7" /><span>日历提醒</span></div>
+                    <div><input type="checkbox"  name="checkbox2" value="8" /><span>购买运动商品</span></div>
+                </div>
+
+                <div class="title-fu">6. 健康模块需要哪个功能比较吸引您 [多选题] <a style="color:red">*（最多选择3项）</a></div>
+                <div class="choose" onclick="choicetest('checkbox3','3')">
+                    <div><input type="checkbox" name="checkbox3" value="1" /><span>检测身体健康指数</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="2" /><span>问诊</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="3" /><span>医药购买（24小时内送达）</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="4" /><span>紧急定位救援（一键呼叫）</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="5" /><span>用户讨论圈</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="6" /><span>健康专业知识</span></div>
+                    <div><input type="checkbox" name="checkbox3" value="7" /><span>实时定位和查看父母身体状况</span></div>
+                </div>
+
+                <div class="title-fu last-title-fu">7. 请从下列选项中选出您喜欢的智能出行导航附加功能 [多选题] <a style="color:red">*（最多选择3项）</a></div>
+                <div class="choose" onclick="choicetest('checkbox4','3')">
+                    <div><input type="checkbox" name="checkbox4" value="1" /><span>测速摄像头</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="2" /><span>贴条高发地显示</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="3" /><span>找代驾</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="4" /><span>限行信息</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="5" /><span>汽车保养用品购买</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="6" /><span>驾车知识及相关新闻</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="7" /><span>位置共享</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="8" /><span>地铁线路图</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="9" /><span>违章查询</span></div>
+                    <div><input type="checkbox" name="checkbox4" value="10" /><span>其他</span></div>
+                </div>
+
+                <div class="title-fu last-title-fu">8. 关于智能手表，您还有什么想增加的功能或者改善的地方，请告诉我们。[填空题]</div>
+                <div class="choose">
+                    <textarea id="textareaView1" rows="8" id="textareaId2"></textarea>
+                </div>
+
+                <div class="title-fu last-title-fu">9. 关于Wear Fit客户端，您还有什么想增加的功能或者改善的地方，请告诉我们。[填空题]</div>
+                <div class="choose">
+                    <textarea id="textareaView2" rows="8" id="textareaId"></textarea>
+                </div><br />
+
+            </div><br />
+
+            <!-- 测评按钮 -->
+            <button id="submit" onclick="submit()">提交问卷</button>
+        </div>
+
+        <script type="text/javascript">
+
+function choicetest(name,num){
+    var choicearr = document.getElementsByName(name);
+    var a=0;
+    for(var i=0;i<choicearr.length;i++)
+        if(choicearr[i].checked){
+            a=a+1;
+        }
+    if(a==num){
+        for(var i=0;i<choicearr.length;i++)
+            if(!choicearr[i].checked)
+                choicearr[i].disabled='disabled';
+    }else{
+        for(var i=0;i<choicearr.length;i++)
+            choicearr[i].removeAttribute('disabled');
+    }
+}
+
+
+            // 获取当前名字下的 选中值 返回数组
+            function getCheckedElementArr(name){
+                var checkedElementArr = [];
+                var v = document.getElementsByName(name);
+
+                for (i = 0; i < v.length; i++) {
+
+                    if (v[i].checked) {
+                        checkedElementArr.push(parseInt(v[i].value));
+                    }
+                }
+                return checkedElementArr;
+            }
+
+
+            function submit() {
+                          
+                var nameArr = ["radio1","radio2","checkbox1","radio3","checkbox2","checkbox3","checkbox4"];
+                var allResultArr = [];
+                
+                nameArr.forEach((item,index)=>{
+                    //执行代码 (返回的是字符串)
+                    var reuslr = getCheckedElementArr(item);
+                    allResultArr.push(reuslr);
+                })
+          
+                var allDataArr = [];
+                // 判断是否有未选择的
+                for(i = 0;i <allResultArr.length;i++){
+                    var arr = allResultArr[i];
+                    if(arr.length <= 0){
+                        alert("第" + (i + 1) + "题为空");
+                        return;
+                    }else{
+                        var tempDict = {};
+                        tempDict["answerIds"] = arr;
+                        tempDict["subjectId"] = i + 1;
+                        allDataArr.push(tempDict);
+                    }
+                }
+
+                var v = document.getElementById('textareaView1');
+                if(v.length <= 0){
+                    alert("请填写您的建议")
+                    return;
+                }
+                var d = {"answerNote":v.value,"subjectId":"8"};
+                allDataArr.push(d);
+                
+
+                var v1 = document.getElementById('textareaView2');
+                if(v1.length <= 0){
+                    alert("请填写您的建议")
+                    return;
+                }
+                var dd = {"answerNote":v1.value,"subjectId":"9"};
+                allDataArr.push(dd);
+
+                window.webkit.messageHandlers.submit.postMessage(allDataArr);
+                android.hello(allDataArr);
+            }
+
+        </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.anythink.basead.ui.PlayerView android:id="@id/anythink_myoffer_player_view_id" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:layout_gravity="center" android:id="@id/anythink_myoffer_player_view_resume_img_id" android:background="@drawable/anythink_myoffer_bg_btn_player_action_36" android:padding="9.0dp" android:visibility="gone" android:layout_width="36.0dp" android:layout_height="36.0dp" android:src="@drawable/anythink_myoffer_player_resume" android:scaleType="fitCenter" />
+    <include android:layout_gravity="center" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" layout="@layout/anythink_myoffer_include_banner_video_play_fail" />
+    <com.anythink.basead.ui.MuteImageView android:layout_gravity="left|top" android:id="@id/anythink_myoffer_btn_mute_id" android:background="@drawable/anythink_myoffer_video_mute_icon_s" android:layout_width="12.0dp" android:layout_height="12.0dp" android:layout_marginLeft="3.0dp" android:layout_marginTop="3.0dp" />
+</merge>

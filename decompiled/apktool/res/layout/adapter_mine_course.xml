@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:paddingLeft="@dimen/dp_12" android:paddingTop="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="@dimen/dp_90" android:paddingHorizontal="@dimen/dp_12"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/icon_layout" android:layout_width="@dimen/dp_66" android:layout_height="@dimen/dp_66" android:layout_marginBottom="@dimen/dp_12" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_0" app:cardMaxElevation="@dimen/dp_0" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/icon" android:layout_width="@dimen/dp_66" android:layout_height="@dimen/dp_66" android:scaleType="centerCrop" />
+    </androidx.cardview.widget.CardView>
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_marginBottom="@dimen/dp_12" android:layout_marginStart="@dimen/dp_12" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toEndOf="@id/icon_layout">
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_14" android:textColor="@color/color_333333" android:ellipsize="end" android:id="@id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/color_666666" android:ellipsize="end" android:id="@id/desc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:maxLines="2" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <View android:id="@id/line" android:background="@color/color_e6e6e6" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

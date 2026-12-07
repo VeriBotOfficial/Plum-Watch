@@ -1,6 +1,0 @@
-package com.eclipsesource.v8;
-
-/* loaded from: classes14.dex */
-public interface JavaCallback {
-    Object invoke(V8Object v8Object, V8Array v8Array);
-}

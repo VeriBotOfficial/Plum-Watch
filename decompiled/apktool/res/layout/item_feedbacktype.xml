@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:id="@id/ll_main" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="15.0dp" android:paddingRight="15.0dp" android:layout_width="match_parent" android:layout_height="60.0dp">
+        <LinearLayout android:orientation="vertical" android:paddingRight="15.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0">
+            <TextView android:textSize="14.0sp" android:textColor="#ff333333" android:id="@id/tv_typeName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="数据同步异常" />
+            <TextView android:textSize="12.0sp" android:textColor="#ff999999" android:id="@id/tip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7.0dp" android:text="同步过慢、同步失败、数据不稳定、显示异常" />
+        </LinearLayout>
+        <ImageView android:padding="10.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@mipmap/ic_jiantou_right_999999" />
+    </LinearLayout>
+</LinearLayout>

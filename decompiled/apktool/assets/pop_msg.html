@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试单击事件</title>
+    <link rel="stylesheet" href="css/WeUI/weui.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animate.css">
+</head>
+
+<body>
+    <!-- 赚取机会 -->
+    <div class="chance">
+        <button class="chance_btn" onclick="viewAdvert()">测试单击</button>
+    </div>
+</body>
+<script src="js/jquery-1.9.1.min.js"></script>
+<!-- <script src="js/fontscroll.js"></script> -->
+<script src="js/fontscroll.js"></script>
+<script>
+
+    function viewAdvert() {
+        setupWebViewJavascriptBridge(function (bridge) {
+            //oc回调
+            bridge.registerHandler('closeAdvert', function (data, responseCallback) {
+                closeAdvert();
+                responseCallback({ 'userId': '56789', 'blog': '' })
+            })
+
+            //提供给oc调用
+            bridge.callHandler('openAdvert', function (responseData) {
+
+            })
+
+        })
+        openAdvert()
+    }
+
+    function setupWebViewJavascriptBridge(callback) {
+			if (window.WebViewJavascriptBridge) { return callback(WebViewJavascriptBridge); }
+			if (window.WVJBCallbacks) { return window.WVJBCallbacks.push(callback); }
+			window.WVJBCallbacks = [callback];
+			var WVJBIframe = document.createElement('iframe');
+			WVJBIframe.style.display = 'none';
+			WVJBIframe.src = 'wvjbscheme://__BRIDGE_LOADED__';
+			document.documentElement.appendChild(WVJBIframe);
+			setTimeout(function () { document.documentElement.removeChild(WVJBIframe) }, 0)
+		}
+
+    function openAdvert() {
+        //	$('#iosDialog1').show();
+        // $("#js_callBack").show();
+        if (window.android) {
+            window.android.openAdvert();
+        }
+        // closeAdvert();
+        console.log("openAdvert")
+    }
+</script>
+
+</html>

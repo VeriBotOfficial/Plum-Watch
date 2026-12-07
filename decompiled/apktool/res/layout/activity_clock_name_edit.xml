@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/titleBar" android:layout_width="match_parent" android:layout_height="wrap_content" app:menuText="@string/set_baocun" app:titleText="@string/device_tip_1045" />
+    <EditText android:textSize="14.0sp" android:textColor="@color/textBlack" android:id="@id/etName" android:paddingLeft="20.0dp" android:paddingRight="20.0dp" android:layout_width="match_parent" android:layout_height="50.0dp" android:layout_marginLeft="20.0dp" android:layout_marginRight="20.0dp" android:hint="@string/ke_21_8_25_9" android:maxLength="8" android:layout_marginHorizontal="20.0dp" android:paddingHorizontal="20.0dp" />
+</androidx.appcompat.widget.LinearLayoutCompat>

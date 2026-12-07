@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="horizontal" android:paddingBottom="10.0dp" android:layout_width="match_parent" android:layout_height="40.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="horizontal" android:background="@drawable/shape_f1f1f1_r999" android:layout_width="match_parent" android:layout_height="26.0dp">
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_ri" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_yi" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_er" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_san" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_si" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_wu" android:layout_weight="1.0" />
+        <TextView android:textSize="12.0sp" android:textColor="#333333" android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/assistant_liu" android:layout_weight="1.0" />
+    </LinearLayout>
+</FrameLayout>

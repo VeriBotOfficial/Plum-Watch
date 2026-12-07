@@ -1,6 +1,0 @@
-package io.appmetrica.analytics;
-
-/* loaded from: classes6.dex */
-public interface ICrashTransformer {
-    Throwable process(Throwable th);
-}

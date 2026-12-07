@@ -18,6 +18,9 @@ LV_IMG_DECLARE(plum_logo_white);
 #include "perf/vibrator_perf.h"
 #include "perf/crown_pref.h"
 #include "utils/gl_styles.h"
+#include "utils/battery_status.h"
+#include "utils/screen_manager.h"
+#include "utils/power_menu.h"
 
 #define APP_WATCH_GUI_TASK_STACK_SIZE 16 * 1024
 #define LCD_DEVICE_NAME "lcd"
@@ -25,6 +28,13 @@ LV_IMG_DECLARE(plum_logo_white);
 static struct rt_thread watch_thread;
 static rt_device_t lcd_device;
 static volatile rt_uint32_t pending_home_navigation;
+static volatile rt_uint32_t pending_power_menu;
+static volatile rt_uint32_t pending_button_activity;
+static volatile int down_button_asleep_swallow;
+static volatile int crown_button_asleep_swallow;
+static volatile int down_longpress_consumed;
+static int down_button_id = -1;
+static rt_timer_t down_longpress_timer;
 
 ALIGN(RT_ALIGN_SIZE)
 static uint8_t watch_thread_stack[APP_WATCH_GUI_TASK_STACK_SIZE];
@@ -143,14 +153,126 @@ static void queue_home_navigation(void)
     rt_hw_interrupt_enable(level);
 }
 
+static void queue_button_activity(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    pending_button_activity = 1;
+    rt_hw_interrupt_enable(level);
+}
+
+static void queue_power_menu(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    pending_power_menu = 1;
+    pending_button_activity = 1;
+    rt_hw_interrupt_enable(level);
+}
+
+static void down_longpress_timeout(void *parameter)
+{
+    (void)parameter;
+    if (down_button_id < 0)
+        return;
+    if (!button_is_pressed(down_button_id))
+        return;
+    down_longpress_consumed = 1;
+    queue_power_menu();
+}
+
 static void on_down_btn_callback(button_action_t event)
 {
+    if (event == BUTTON_RELEASED)
+    {
+        if (down_longpress_timer)
+            rt_timer_stop(down_longpress_timer);
+
+        const int consumed = down_longpress_consumed;
+        down_longpress_consumed = 0;
+        queue_button_activity();
+
+        if (down_button_asleep_swallow)
+        {
+            down_button_asleep_swallow = 0;
+            return;
+        }
+        if (power_menu_is_open())
+            return;
+
+        if (!consumed)
+            queue_home_navigation();
+        return;
+    }
+
+    /* Any non-release event during the wake gesture is swallowed. */
+    if (down_button_asleep_swallow)
+    {
+        queue_button_activity();
+        return;
+    }
+
+    if (screen_manager_is_asleep())
+    {
+        down_button_asleep_swallow = 1;
+        down_longpress_consumed = 0;
+        if (down_longpress_timer)
+        {
+            rt_timer_stop(down_longpress_timer);
+            rt_timer_start(down_longpress_timer);
+        }
+        queue_button_activity();
+        return;
+    }
+
+    queue_button_activity();
+    if (power_menu_is_open())
+        return;
+
     if (event == BUTTON_PRESSED)
-        queue_home_navigation();
+    {
+        down_longpress_consumed = 0;
+        if (down_longpress_timer)
+        {
+            rt_timer_stop(down_longpress_timer);
+            rt_timer_start(down_longpress_timer);
+        }
+    }
+    else if (event == BUTTON_LONG_PRESSED)
+    {
+        if (!down_longpress_consumed)
+        {
+            down_longpress_consumed = 1;
+            queue_power_menu();
+        }
+    }
 }
 
 static void on_crown_btn_callback(button_action_t event)
 {
+    if (event == BUTTON_RELEASED)
+    {
+        queue_button_activity();
+        if (crown_button_asleep_swallow)
+            crown_button_asleep_swallow = 0;
+        return;
+    }
+
+    if (crown_button_asleep_swallow)
+    {
+        queue_button_activity();
+        return;
+    }
+
+    if (screen_manager_is_asleep())
+    {
+        crown_button_asleep_swallow = 1;
+        queue_button_activity();
+        return;
+    }
+
+    queue_button_activity();
+    if (power_menu_is_open())
+        return;
+
     if (event == BUTTON_PRESSED)
         queue_home_navigation();
 }
@@ -176,18 +298,44 @@ static void process_home_navigation(void)
      */
     if (gui_app_is_actived(WATCHFACE_APP_NAME))
     {
-        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL, &center, false);
         gui_app_run(MENU_APP_NAME);
     }
     else if (gui_app_is_actived(MENU_APP_NAME))
     {
-        cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL, &center, true);
         gui_app_run(WATCHFACE_APP_NAME);
     }
     else
     {
-        cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL);
+        cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL, NULL, false);
         gui_app_run(MENU_APP_NAME);
+    }
+}
+
+static void process_button_activity(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    rt_uint32_t pending = pending_button_activity;
+    pending_button_activity = 0;
+    rt_hw_interrupt_enable(level);
+
+    if (pending)
+        screen_manager_note_input();
+}
+
+static void process_power_menu(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    rt_uint32_t pending = pending_power_menu;
+    pending_power_menu = 0;
+    rt_hw_interrupt_enable(level);
+
+    if (pending)
+    {
+        /* A held DOWN press can wake the screen and then request the menu. */
+        screen_manager_note_input();
+        power_menu_show();
     }
 }
 
@@ -229,8 +377,11 @@ static void app_watch_entry()
     lv_freetype_open_font(true);
     watch_font_prepare();
 
-    int down_btn_id = perf_button_register(BSP_KEY1_PIN, DOWN_BUTTON_ACTIVE_POL);
-    perf_button_add_trigger(down_btn_id, on_down_btn_callback);
+    down_button_id = perf_button_register(BSP_KEY1_PIN, DOWN_BUTTON_ACTIVE_POL);
+    perf_button_add_trigger(down_button_id, on_down_btn_callback);
+    down_longpress_timer = rt_timer_create("downlp", down_longpress_timeout, RT_NULL,
+                                           rt_tick_from_millisecond(900),
+                                           RT_TIMER_FLAG_ONE_SHOT | RT_TIMER_FLAG_SOFT_TIMER);
 
     int crown_btn_id = perf_button_register(BSP_KEY2_PIN, CROWN_BUTTON_ACTIVE_POL);
     perf_button_add_trigger(crown_btn_id, on_crown_btn_callback);
@@ -238,8 +389,10 @@ static void app_watch_entry()
     crown_init();
     gs_init();
     load_configurations(lcd_device);
+    battery_status_init();
 
     gui_app_init(1);
+    screen_manager_init(lcd_device);
     /* Apply the bundled vector font as the inherited UI font as well. This
      * covers framework and SDK labels that do not set a font explicitly. */
     const lv_font_t *default_ui_font =
@@ -255,7 +408,9 @@ static void app_watch_entry()
 
     while (1)
     {
+        process_button_activity();
         process_home_navigation();
+        process_power_menu();
         ms_delay = lv_timer_handler();
 
         if (ms_delay > 0)

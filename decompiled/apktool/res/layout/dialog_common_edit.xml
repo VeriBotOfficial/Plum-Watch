@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20.0dp" android:elevation="2.0dp">
+        <RelativeLayout android:id="@id/rl_title" android:layout_width="match_parent" android:layout_height="50.0dp">
+            <TextView android:textSize="16.0sp" android:textColor="@color/textBlack" android:gravity="center" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
+            <View android:background="@color/line" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginLeft="20.0dp" android:layout_marginRight="20.0dp" android:layout_alignParentBottom="true" />
+        </RelativeLayout>
+        <EditText android:textSize="15.0sp" android:textColor="@color/textBlack" android:gravity="center" android:id="@id/et_content" android:background="@null" android:paddingLeft="20.0dp" android:paddingRight="20.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="50.0dp" />
+        <View android:background="@color/line" android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginLeft="20.0dp" android:layout_marginRight="20.0dp" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="50.0dp">
+            <TextView android:textSize="16.0sp" android:textColor="@color/red" android:gravity="center" android:id="@id/tvCancel" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+            <View android:background="@color/line" android:layout_width="0.5dp" android:layout_height="match_parent" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/color_00bbff" android:gravity="center" android:id="@id/tvConfirm" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

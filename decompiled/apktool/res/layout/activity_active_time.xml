@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:background="#f1f3f5" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/mTopBar" android:background="@color/white" android:layout_width="match_parent" android:layout_height="wrap_content" app:menuExpandImage="@drawable/ic_calendar" app:menuImage="@drawable/home_more" app:titleText="@string/rainbow_active_time" />
+    <FrameLayout android:background="@color/white" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.tabs.TabLayout android:layout_gravity="center" android:id="@id/tabLayout" android:layout_width="match_parent" android:layout_height="@dimen/dp_40" android:layout_marginLeft="30.0dp" android:layout_marginRight="30.0dp" android:layout_marginHorizontal="30.0dp" app:tabGravity="fill" app:tabIndicatorColor="@color/color_1883F3" app:tabIndicatorFullWidth="false" app:tabIndicatorHeight="1.0dp" app:tabMinWidth="60.0dp" app:tabMode="fixed" app:tabRippleColor="@color/colorTransparent" app:tabSelectedTextColor="@color/color_1883F3" app:tabTextAppearance="@style/tabLayoutTextStyle" app:tabTextColor="@color/textBlack" />
+    </FrameLayout>
+    <View android:background="@color/white" android:layout_width="match_parent" android:layout_height="20.0dp" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never">
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.viewpager2.widget.ViewPager2 android:id="@id/viewPage" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/shape_white_r12" android:padding="@dimen/dp_16" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:layout_marginHorizontal="@dimen/dp_12">
+                <TextView android:textSize="@dimen/dp_16" android:textStyle="bold" android:textColor="@color/color_333333" android:id="@id/desc_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/active_time_desc_title" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:text="@string/active_time_desc_content" app:layout_constraintTop_toBottomOf="@id/desc_title" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+            <View android:layout_width="match_parent" android:layout_height="@dimen/dp_28" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.core.widget.NestedScrollView>
+</androidx.appcompat.widget.LinearLayoutCompat>

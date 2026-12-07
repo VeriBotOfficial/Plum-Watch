@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="60.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+        <TextView android:textSize="14.0sp" android:textColor="#ff000000" android:id="@id/tv_task" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7.0dp">
+            <ImageView android:layout_width="12.0dp" android:layout_height="12.0dp" android:src="@drawable/ic_coin" />
+            <TextView android:textSize="10.0sp" android:textColor="#ffff7a00" android:id="@id/tv_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4.0dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:textSize="12.0sp" android:textColor="@color/white" android:ellipsize="end" android:gravity="center" android:id="@id/tv_status" android:paddingLeft="3.0dp" android:paddingRight="3.0dp" android:layout_width="55.5dp" android:layout_height="21.0dp" android:maxLines="1" />
+</LinearLayout>

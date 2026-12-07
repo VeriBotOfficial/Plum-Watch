@@ -12,6 +12,7 @@
 #include "gui_app_fwk.h"
 #include "littlevgl2rtt.h"
 #include "custom_trans_anim.h"
+#include "utils/battery_status.h"
 
 LV_IMG_DECLARE(img_clock);
 static const lv_font_t *watchface_font(uint16_t size)
@@ -250,31 +251,25 @@ static void update_battery_cb(lv_timer_t *timer)
     (void)timer;
     if (!battery_label) return;
 
-    rt_device_t device = rt_device_find("bat1");
-    if (!device)
+    battery_status_t status;
+    if (!battery_status_get(&status) || !status.valid)
     {
         lv_label_set_text(battery_label, "BAT --");
+        lv_obj_set_style_text_color(battery_label, lv_color_hex(WF_MUTED), 0);
         return;
     }
 
-    const rt_uint8_t channel = BSP_BATTERY_DETECT_ADC_CHANNEL;
-    if (rt_adc_enable((rt_adc_device_t)device, channel) != RT_EOK)
-    {
-        lv_label_set_text(battery_label, "BAT --");
-        return;
-    }
-
-    rt_uint32_t sample = rt_adc_read((rt_adc_device_t)device, channel);
-    rt_adc_disable((rt_adc_device_t)device, channel);
-
-    if (sample < 25000 || sample > 50000)
-        lv_label_set_text(battery_label, "BAT --");
+    char value[24];
+    if (status.charging)
+        snprintf(value, sizeof(value), LV_SYMBOL_CHARGE " %u%%", status.percent);
+    else if (status.usb_connected)
+        snprintf(value, sizeof(value), "USB %u%%", status.percent);
     else
-    {
-        char value[20];
-        snprintf(value, sizeof(value), "%.2f V", sample / 10000.0f);
-        lv_label_set_text(battery_label, value);
-    }
+        snprintf(value, sizeof(value), "%u%%", status.percent);
+
+    lv_label_set_text(battery_label, value);
+    lv_obj_set_style_text_color(battery_label,
+                                lv_color_hex(status.charging ? 0x30D158 : WF_MUTED), 0);
 }
 
 static void update_clock_cb(lv_timer_t *timer)
@@ -307,7 +302,7 @@ static void update_clock_cb(lv_timer_t *timer)
 static void open_menu_cb(lv_event_t *event)
 {
     lv_point_t center = {LV_HOR_RES_MAX / 2, LV_VER_RES_MAX / 2};
-    cust_trans_anim_config(CUST_ANIM_TYPE_3, &center);
+    cust_trans_anim_config(CUST_ANIM_TYPE_3, NULL, &center, false);
     gui_app_run("MainMenu");
 }
 
@@ -599,7 +594,17 @@ static void watchface_ui_init(lv_obj_t *parent)
     lv_obj_set_size(root, LV_HOR_RES_MAX, LV_VER_RES_MAX);
     lv_obj_set_pos(root, 0, 0);
     lv_obj_set_style_bg_color(root, lv_color_hex(WF_BG), 0);
-    lv_obj_set_style_bg_opa(root, LV_OPA_TRANSP, 0);  // Start transparent for cross-fade
+    /* When entering via the custom open transition, the snapshot is captured
+     * right after this init. Keep the root fully opaque so the snapshot matches
+     * the final state exactly (no transparent/black frame during the grow). */
+    if (cust_trans_anim_is_opening())
+    {
+        lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
+    }
+    else
+    {
+        lv_obj_set_style_bg_opa(root, LV_OPA_TRANSP, 0);  // Start transparent for cross-fade
+    }
     lv_obj_set_style_border_width(root, 0, 0);
     lv_obj_set_style_radius(root, 42, 0);
     lv_obj_set_style_clip_corner(root, true, 0);
@@ -646,7 +651,7 @@ static void on_start(void)
     if (clock_timer) lv_timer_del(clock_timer);
     clock_timer = lv_timer_create(update_clock_cb, 1000, NULL);
     if (battery_timer) lv_timer_del(battery_timer);
-    battery_timer = lv_timer_create(update_battery_cb, 60000, NULL);
+    battery_timer = lv_timer_create(update_battery_cb, 2000, NULL);
 }
 
 static void on_resume(void)

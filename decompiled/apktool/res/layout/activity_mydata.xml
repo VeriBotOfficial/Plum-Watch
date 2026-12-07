@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/color_fafafa" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/mTopBar" android:layout_width="match_parent" android:layout_height="wrap_content" app:titleText="@string/tip_21_0116_5" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_marginBottom="10.0dp" android:text="@string/tip_21_0119_01" android:layout_marginStart="20.0dp" />
+    <LinearLayout android:orientation="vertical" android:background="#ffffff" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_step" android:layout_marginStart="5.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/tip_21_0113_2" android:layout_weight="1.0" android:layout_marginStart="10.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tvStepNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_distance" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_juli" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_distanceNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_calories" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_reliang" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_caloriesNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:layout_marginBottom="10.0dp" android:text="@string/tip_21_0119_02" android:layout_marginStart="20.0dp" />
+    <LinearLayout android:orientation="vertical" android:background="#ffffff" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_hr" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_xinlv" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_heartRateNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_bp" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_xueya" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_bloodPressureNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_spo2" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:id="@id/tv9" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_xueyang" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_bloodOxygenNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_pressure" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:id="@id/tv10" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_pilaodu" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_fatigue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_sleep" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:id="@id/tv11" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_shuimian" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_sleepNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+        <View android:background="#f3f3f3" android:layout_width="match_parent" android:layout_height="1.5dp" android:layout_marginStart="50.0dp" android:layout_marginEnd="15.0dp" />
+        <LinearLayout android:orientation="horizontal" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:padding="5.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@drawable/mydata_weight" android:layout_marginStart="10.0dp" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:layout_gravity="center" android:id="@id/tv12" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/home_tizhong" android:layout_weight="1.0" android:layout_marginStart="5.0dp" />
+            <TextView android:layout_gravity="center" android:id="@id/tv_weightNum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:layout_marginEnd="15.0dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

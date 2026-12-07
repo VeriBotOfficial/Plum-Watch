@@ -1,8 +1,0 @@
-package io.appmetrica.analytics.impl;
-
-import android.content.Context;
-
-/* loaded from: classes6.dex */
-public interface Oc {
-    void a(Context context);
-}

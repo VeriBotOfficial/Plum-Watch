@@ -1,6 +1,0 @@
-package com.huawei.hmf.tasks;
-
-/* loaded from: classes12.dex */
-public interface OnFailureListener {
-    void onFailure(Exception exc);
-}

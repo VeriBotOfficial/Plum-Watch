@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="@dimen/dp_168"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_696969" android:id="@id/tv_tip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:maxLines="1" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_title" />
+        <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/temperature_layout" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_tip">
+            <com.wakeup.commonui.view.TemperatureHomeView android:id="@id/temperature_view" android:layout_width="match_parent" android:layout_height="20.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+            <androidx.appcompat.widget.LinearLayoutCompat android:layout_width="0.0dp" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="@id/temperature_view" app:layout_constraintStart_toStartOf="@id/temperature_view" app:layout_constraintTop_toBottomOf="@id/temperature_view">
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="8.0dp" android:gravity="start" android:id="@id/tv_scale_value1" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="35" android:layout_weight="1.0" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="8.0dp" android:gravity="start" android:id="@id/tv_scale_value2" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="36" android:layout_weight="1.0" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="8.0dp" android:gravity="center" android:id="@id/tv_scale_value3" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="37" android:layout_weight="1.0" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="8.0dp" android:gravity="end" android:id="@id/tv_scale_value4" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="38" android:layout_weight="1.0" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="8.0dp" android:gravity="end" android:id="@id/tv_scale_value5" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="39" android:layout_weight="1.0" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout android:orientation="horizontal" android:id="@id/ll_bottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/temperature_layout">
+            <TextView android:textSize="21.0sp" android:textStyle="bold" android:textColor="@color/textBlack" android:id="@id/tv_value1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="78" />
+            <TextView android:textSize="@dimen/sp_12" android:textColor="@color/color_696969" android:id="@id/tv_tip1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="次/分钟" android:layout_marginStart="@dimen/dp_4" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

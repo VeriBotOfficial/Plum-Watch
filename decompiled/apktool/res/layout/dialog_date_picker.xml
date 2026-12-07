@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="24.0dp" android:layout_marginRight="24.0dp" android:layout_marginHorizontal="24.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <TextView android:textSize="16.0dp" android:textStyle="bold" android:textColor="#333333" android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:text="@string/select_date" />
+        <com.aigestudio.wheelpicker.widgets.WheelDatePicker android:id="@id/date_pick" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="16.0dp" />
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="48.0dp" android:layout_marginLeft="16.0dp" android:layout_marginRight="16.0dp" android:layout_marginBottom="16.0dp" android:layout_marginHorizontal="16.0dp">
+            <TextView android:textSize="14.0dp" android:textColor="#333333" android:gravity="center" android:id="@id/tv_cancel" android:background="@drawable/shape_e3e3e3_r12" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/btn_cancel" android:layout_weight="1.0" android:layout_marginEnd="6.0dp" />
+            <TextView android:textSize="14.0dp" android:textColor="#ffffff" android:gravity="center" android:id="@id/tv_confirm" android:background="@drawable/shape_ff7300_r12" android:layout_width="0.0dp" android:layout_height="match_parent" android:text="@string/btn_confirm" android:layout_weight="1.0" android:layout_marginStart="6.0dp" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.constraintlayout.widget.ConstraintLayout>

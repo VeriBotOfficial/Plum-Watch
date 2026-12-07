@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_step_notify_root" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:id="@id/iv_logo" android:background="@mipmap/image_launcher_logo" android:layout_width="16.0dp" android:layout_height="14.0dp" />
+    <TextView android:textSize="12.0dp" android:textColor="#333333" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Wearfit" android:layout_marginStart="6.0dp" android:layout_toEndOf="@id/iv_logo" />
+    <TextView android:textSize="14.0dp" android:textColor="#333333" android:id="@id/tv_content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:text="@string/tip_0925_2" android:layout_below="@id/iv_logo" />
+</RelativeLayout>

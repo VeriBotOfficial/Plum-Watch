@@ -1,4 +1,5 @@
 ﻿#include "./crown_pref.h"
+#include "../utils/screen_manager.h"
 
 // --- GPIO definitions ---
 #define GPIO33_PAD PAD_PA33
@@ -30,10 +31,12 @@ static void filter_timer_cb(void *parameter)
 
     if (pending_event == 1 && up && callback_scroll_down)
     {
+        screen_manager_mark_activity();
         callback_scroll_down(GPIO32_LOGICAL, 1);
     }
     else if (pending_event == -1 && down && callback_scroll_up)
     {
+        screen_manager_mark_activity();
         callback_scroll_up(GPIO33_LOGICAL, 1);
     }
 

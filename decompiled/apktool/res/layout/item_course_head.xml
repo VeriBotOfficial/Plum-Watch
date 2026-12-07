@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView android:textSize="17.0sp" android:textColor="#ff333333" android:id="@id/tvSectionName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="背部训练"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

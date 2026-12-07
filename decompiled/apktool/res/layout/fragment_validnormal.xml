@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:id="@id/share_layout" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="horizontal" android:background="@color/white" android:layout_width="match_parent" android:layout_height="30.0dp" android:paddingStart="24.0dp" android:paddingEnd="24.0dp">
+            <ImageView android:id="@id/iv_last" android:padding="8.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@mipmap/ic_jiantou" />
+            <TextView android:textSize="16.0sp" android:textColor="@color/color_666666" android:gravity="center" android:id="@id/tvDay" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" />
+            <ImageView android:id="@id/iv_right" android:padding="8.0dp" android:layout_width="30.0dp" android:layout_height="30.0dp" android:src="@mipmap/ic_jiantou" android:rotation="180.0" />
+        </LinearLayout>
+        <TextView android:textSize="14.0sp" android:textColor="@color/color_666666" android:gravity="center" android:layout_gravity="center_horizontal" android:id="@id/tvTime" android:background="@color/white" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:gravity="center" android:layout_gravity="center_horizontal" android:background="@color/white" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="24.0sp" android:textStyle="bold" android:textColor="@color/textBlack" android:id="@id/tv_metmin" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/textBlack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MET-min" />
+        </LinearLayout>
+        <com.wakeup.commonui.chart.IndicatorBarChart android:id="@id/mNormalBarChart" android:layout_width="match_parent" android:layout_height="220.0dp" />
+        <View android:layout_width="match_parent" android:layout_height="12.0dp" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/dp_74">
+        <LinearLayout android:gravity="center_vertical" android:layout_gravity="center" android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_12" android:layout_marginEnd="@dimen/dp_6">
+            <TextView android:textSize="@dimen/dp_12" android:textColor="@color/color_999999" android:id="@id/tv_tip1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_12" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_12">
+                <TextView android:textSize="@dimen/dp_24" android:textStyle="bold" android:textColor="@color/color_333333" android:id="@id/tv_all" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:textSize="@dimen/dp_12" android:textColor="@color/textBlack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MET-min" android:layout_marginStart="2.0dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_6" android:layout_marginEnd="@dimen/dp_12">
+            <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:textSize="@dimen/dp_12" android:textColor="@color/color_999999" android:id="@id/tv_tip2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_12" />
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/met_edit" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_active_time_edit" android:layout_marginStart="@dimen/dp_5" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_12">
+                <TextView android:textSize="@dimen/dp_24" android:textStyle="bold" android:textColor="@color/color_333333" android:id="@id/tv_avg" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:textSize="@dimen/dp_12" android:textColor="@color/textBlack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="2.0dp" android:text="MET-min" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="18.0dp" />
+</LinearLayout>

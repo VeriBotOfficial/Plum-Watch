@@ -1,0 +1,9 @@
+package com.facebook.ads.redexgen.X;
+
+/* JADX INFO: loaded from: assets/audience_network.dex */
+public class WX implements InterfaceC0261Bd {
+    @Override // com.facebook.ads.redexgen.X.InterfaceC0261Bd
+    public final InterfaceC0258Ba[] A4Y() {
+        return new InterfaceC0258Ba[]{new WW()};
+    }
+}

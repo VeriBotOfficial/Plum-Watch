@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:gravity="center"
+        android:orientation="vertical"
+        android:background="@drawable/shape_white_r12"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_margin="10dp"
+        android:elevation="4dp">
+        <ImageView
+            android:layout_gravity="center_horizontal"
+            android:id="@+id/ivLoading"
+            android:background="@drawable/animation_loading"
+            android:layout_width="60dp"
+            android:layout_height="60dp"/>
+        <TextView
+            android:textSize="12sp"
+            android:textColor="@color/textGray"
+            android:gravity="center"
+            android:layout_gravity="center_horizontal"
+            android:id="@+id/tvTip"
+            android:paddingBottom="8dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tip63"/>
+    </LinearLayout>
+</LinearLayout>

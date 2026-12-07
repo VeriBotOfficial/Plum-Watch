@@ -1,0 +1,24 @@
+package com.facebook.ads.redexgen.X;
+
+/* JADX INFO: loaded from: assets/audience_network.dex */
+public class EZ implements Runnable {
+    public final /* synthetic */ C0322Ej A00;
+    public final /* synthetic */ InterfaceC0325Em A01;
+
+    public EZ(C0322Ej c0322Ej, InterfaceC0325Em interfaceC0325Em) {
+        this.A00 = c0322Ej;
+        this.A01 = interfaceC0325Em;
+    }
+
+    @Override // java.lang.Runnable
+    public final void run() throws Throwable {
+        if (K0.A02(this)) {
+            return;
+        }
+        try {
+            this.A01.AC4(this.A00.A00, this.A00.A01);
+        } catch (Throwable th) {
+            K0.A00(th, this);
+        }
+    }
+}

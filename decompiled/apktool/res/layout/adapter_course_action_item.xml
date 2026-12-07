@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="vertical" android:background="@drawable/shape_white_r12" android:layout_width="@dimen/dp_94" android:layout_height="@dimen/dp_94"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/icon" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_55" android:scaleType="fitXY" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dp_12" android:textColor="@color/color_333333" android:id="@id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="腿部" />
+</androidx.appcompat.widget.LinearLayoutCompat>

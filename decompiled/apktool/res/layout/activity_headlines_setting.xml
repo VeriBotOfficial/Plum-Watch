@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.wakeup.commonui.MyTitleBar android:id="@id/title_bar" android:layout_width="match_parent" android:layout_height="wrap_content" app:titleText="@string/sport_set" />
+    <androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="@dimen/dp_63" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dp_12" android:layout_marginHorizontal="@dimen/dp_12">
+        <TextView android:textSize="16.0sp" android:textColor="#ff333333" android:layout_width="112.0dp" android:layout_height="23.0dp" android:text="@string/head_lines_setting_content" android:layout_marginStart="@dimen/dp_16" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <Switch android:id="@id/notify_switch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:thumb="@drawable/device_notify_switch_thumb" android:track="@drawable/device_notify_switch_track" android:layout_marginEnd="@dimen/dp_16" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView android:textSize="12.0sp" android:textColor="#ff666666" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_8" android:text="@string/head_lines_setting_hint" android:layout_marginStart="@dimen/dp_28" />
+</LinearLayout>

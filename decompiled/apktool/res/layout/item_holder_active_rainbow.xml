@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:background="@drawable/shape_white_r12" android:layout_width="match_parent" android:layout_height="@dimen/dp_168"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:paddingLeft="@dimen/dp_12" android:paddingRight="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/dp_12">
+        <TextView android:textSize="@dimen/sp_15" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:text="@string/rainbow_title" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <TextView android:textSize="@dimen/sp_10" android:textColor="@color/color_696969" android:id="@id/tv_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:text="12/27" android:maxLines="1" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_title" />
+        <com.wakeup.commonui.view.RainbowRingView android:id="@id/rainbowRingView" android:layout_width="80.0dp" android:layout_height="80.0dp" android:layout_marginTop="@dimen/dp_12" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/tv_time" app:viewSize="medium" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/ll_bottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_12" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent">
+            <TextView android:textSize="21.0dp" android:textStyle="bold" android:textColor="@color/color_282828" android:id="@id/tv_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0/3" />
+            <TextView android:textSize="12.0dp" android:textColor="@color/color_696969" android:id="@id/tv_unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rainbow_target_unit" android:layout_marginStart="4.0dp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
